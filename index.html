@@ -2046,6 +2046,12 @@ function esc(s){
 const TROPHY_SVG = '<svg viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path d="M6 5h12v6a6 6 0 0 1-12 0V5z"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
 const DATE_SVG = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
 
+const DEFAULT_TEAM = 'Bytestorm Esports';
+const KNOWN_TEAMS = ['Bytestorm Esports', 'BYTS Suzume Academy'];
+function teamOf(t){
+  return KNOWN_TEAMS.indexOf(t && t.team) !== -1 ? t.team : DEFAULT_TEAM;
+}
+
 function formatDate(dateStr){
   if(!dateStr) return '—';
   const d = new Date(dateStr + 'T00:00:00');
@@ -2061,7 +2067,7 @@ function buildUpcomingCard(id, t){
     <div class="th-trophy">${TROPHY_SVG}</div>
     <div class="th-info">
       <div class="th-name">${esc(t.name)}</div>
-      <div class="th-teams"><b>Bytestorm Esports</b><span class="vs">vs</span>${esc(t.opponent || 'TBA')}</div>
+      <div class="th-teams"><b>${esc(teamOf(t))}</b><span class="vs">vs</span>${esc(t.opponent || 'TBA')}</div>
       <div class="th-status-badge"></div>
     </div>
     <div class="th-result th-status-result"></div>
@@ -2086,8 +2092,8 @@ function buildResultCard(id, t){
     resultHtml = `<div class="th-outcome ${outcome}">${outcome.toUpperCase()}</div><div class="th-score">BYTS ${Number(t.byts||0)} – ${Number(t.opp||0)} ${esc(oppName)}</div>`;
   }
   const teamsHtml = outcome === 'dsq'
-    ? '<b>Bytestorm Esports</b>'
-    : `<b>Bytestorm Esports</b><span class="vs">vs</span>${esc(t.opponent || 'TBA')}`;
+    ? `<b>${esc(teamOf(t))}</b>`
+    : `<b>${esc(teamOf(t))}</b><span class="vs">vs</span>${esc(t.opponent || 'TBA')}`;
   return `<div class="th-card" data-outcome="${esc(outcome)}"${bytsAttr}${oppAttr} data-date="${esc(t.date || '')}" data-round="${Number(t.round || 1)}" data-id="${esc(id)}">
     <div class="th-trophy">${TROPHY_SVG}</div>
     <div class="th-info">
