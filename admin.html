@@ -81,6 +81,10 @@
     width:100%; background:#0a0a0a; border:1px solid var(--b2); color:var(--txt);
     border-radius:7px; padding:8px 9px; font-size:12.5px; font-family:inherit;
   }
+  .tm-item-edit select{
+    width:100%; background:#0a0a0a; border:1px solid var(--b2); color:var(--txt);
+    border-radius:7px; padding:8px 9px; font-size:12.5px; font-family:inherit; margin-top:6px;
+  }
   .tm-edit-name{font-weight:800;font-size:13.5px}
   .tm-item-name{font-size:14px;font-weight:800}
   .tm-item-sub{font-size:11.5px;color:var(--m1);margin-top:2px}
@@ -412,6 +416,12 @@
   <div class="tm-form" id="tmForm" style="display:none">
     <label>Tournament Name</label>
     <input type="text" id="tName" placeholder="AS™#48">
+
+    <label>Team</label>
+    <select id="tTeam">
+      <option value="Bytestorm Esports">Bytestorm Esports</option>
+      <option value="BYTS Suzume Academy">BYTS Suzume Academy</option>
+    </select>
 
     <div class="row">
       <div>
@@ -904,6 +914,8 @@ function todayStr(){
   return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 }
 
+const TM_TEAMS = ['Bytestorm Esports', 'BYTS Suzume Academy'];
+
 const TM_BADGE = {
   upcoming: ['up', 'Upcoming'], delayed: ['delay', 'Delayed'], live: ['live', 'Live'],
   win: ['win', 'Win'], loss: ['loss', 'Loss'], dsq: ['dsq', 'DSQ']
@@ -952,6 +964,9 @@ function tmRowHtml(id, t){
   return `<div class="tm-item">
     <div class="tm-item-edit">
       <input type="text" class="tm-edit-name" placeholder="Tournament name" value="${escHtml(t.name || '')}">
+      <select class="tm-edit-team" title="Team">
+        ${TM_TEAMS.map(n => `<option value="${escHtml(n)}"${(t.team || TM_TEAMS[0]) === n ? ' selected' : ''}>${escHtml(n)}</option>`).join('')}
+      </select>
       <div class="tm-row" style="margin-top:6px">
         <input type="text" class="tm-edit-game" placeholder="Game" value="${escHtml(t.game || '')}">
         <input type="text" class="tm-edit-opponent" placeholder="Opponent" value="${escHtml(t.opponent || '')}">
@@ -1004,6 +1019,7 @@ tmCreateBtn.addEventListener('click', async () => {
   const name = document.getElementById('tName').value.trim();
   const game = document.getElementById('tGame').value.trim();
   const opponent = document.getElementById('tOpponent').value.trim();
+  const team = TM_TEAMS.includes(document.getElementById('tTeam').value) ? document.getElementById('tTeam').value : TM_TEAMS[0];
   const startVal = document.getElementById('tStart').value;
 
   if(!name){
@@ -1014,6 +1030,7 @@ tmCreateBtn.addEventListener('click', async () => {
 
   const newTourn = {
     name,
+    team,
     game: game || 'Brawl Stars',
     opponent: opponent || 'TBA',
     status: startVal ? 'upcoming' : 'delayed',
@@ -1033,6 +1050,7 @@ tmCreateBtn.addEventListener('click', async () => {
     document.getElementById('tGame').value = '';
     document.getElementById('tOpponent').value = '';
     document.getElementById('tStart').value = '';
+    document.getElementById('tTeam').value = TM_TEAMS[0];
   } catch(e){
     tmFormMsg.textContent = 'Error: ' + e.message;
     tmFormMsg.className = 'status-msg err';
@@ -1054,8 +1072,10 @@ tmList.addEventListener('click', async (e) => {
       const name = item.querySelector('.tm-edit-name').value.trim();
       const game = item.querySelector('.tm-edit-game').value.trim();
       const opponent = item.querySelector('.tm-edit-opponent').value.trim();
+      const teamSel = item.querySelector('.tm-edit-team').value;
+      const team = TM_TEAMS.includes(teamSel) ? teamSel : TM_TEAMS[0];
       if(!name){ alert('Tournament name cannot be empty.'); return; }
-      await update(rowRef, { name, game: game || 'Brawl Stars', opponent: opponent || 'TBA' });
+      await update(rowRef, { name, team, game: game || 'Brawl Stars', opponent: opponent || 'TBA' });
     } else if(action === 'saveround'){
       const round = Number(item.querySelector('.tm-round').value || 1);
       await update(rowRef, { round });
