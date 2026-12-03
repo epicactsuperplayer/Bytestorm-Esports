@@ -884,6 +884,23 @@
   .wm-names span{color:var(--txt)}
   .wm-sum{font-size:13px;color:var(--m2);margin-top:12px}
   @media(max-width:640px){.wm-stage{aspect-ratio:4/3}.wm-legend .hint{margin-left:0;width:100%}}
+  /* ── PLAYER MAP (tile version) ── */
+  .pm-stage{padding:22px;background:var(--wm-sea,#080808)}
+  .pm-grid{display:grid;gap:6px;margin:0 auto}
+  .pm-grid.wide{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:none}
+  .pm-t{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:8px;border:1px solid var(--b2,#333);background:var(--s1,#111);color:var(--m2,#999);font:700 12px 'Inter',sans-serif;cursor:pointer;padding:2px;transition:border-color .15s,transform .15s}
+  .pm-t:hover{border-color:var(--txt,#fff);transform:translateY(-1px)}
+  .pm-t.on{background:var(--wm-acc,#e8e8e8);color:#000;border-color:var(--wm-acc,#e8e8e8)}
+  .pm-t.sel{outline:2px solid var(--txt,#fff);outline-offset:2px}
+  .pm-t.c{aspect-ratio:auto;padding:14px 10px}
+  .pm-t.c img{width:32px;height:22px;object-fit:cover;border-radius:3px}
+  .pm-t small{font-size:10px;font-weight:600;opacity:.75}
+  .pm-empty,.pm-hint{color:var(--m2,#999);font-size:13px;text-align:center;margin:0}
+  .pm-info{padding:16px 20px;border-top:1px solid var(--b1,#222);font-size:13px;color:var(--m2,#999);line-height:1.6;min-height:58px}
+  .pm-info b{display:block;color:#fff;font-size:15px;margin-bottom:4px}
+  .pm-info .pl{color:var(--txt,#eee)}
+  .pm-info small{opacity:.7}
+  @media(max-width:640px){.pm-stage{padding:12px}.pm-grid{gap:3px}.pm-t{font-size:10px;border-radius:5px}}
 </style>
 </head>
 <body>
@@ -1142,36 +1159,23 @@ document.addEventListener('click',function(e){const w=document.getElementById('h
 
 <div class="divider"></div>
 
-<!-- ── PLAYER MAP ── -->
-<!-- Countries are highlighted live from Firebase "roster/*" (each player's country flag/region).
-     USA and Austria are always drawn with every state. See the Player Map module near the end. -->
+<!-- ── PLAYER MAP (simple tile map: countries + USA states + Austria states) ── -->
 <section class="pad" id="map">
   <div class="wrap">
     <div class="s-head">
       <div><div class="map-eye">Where we're from</div><div class="map-title">Player Map</div></div>
-      <div class="wm-tabs" id="wmTabs">
-        <button type="button" class="wm-tab on" data-view="world">World</button>
-        <button type="button" class="wm-tab" data-view="europe">Europe</button>
-        <button type="button" class="wm-tab" data-view="asia">Asia</button>
-        <button type="button" class="wm-tab" data-view="na">North America</button>
-        <button type="button" class="wm-tab" data-view="austria">Austria</button>
+      <div class="wm-tabs" id="pmTabs">
+        <button type="button" class="wm-tab on" data-v="countries">Countries</button>
+        <button type="button" class="wm-tab" data-v="usa">USA</button>
+        <button type="button" class="wm-tab" data-v="austria">Austria</button>
       </div>
     </div>
     <div class="wm-card">
-      <div class="wm-stage" id="wmStage">
-        <div class="wm-load" id="wmLoad">Loading map…</div>
-        <svg id="wmSvg" viewBox="0 0 960 500" role="img" aria-label="Map of the countries Bytestorm Esports players are from"></svg>
-        <div class="wm-ctrl"><button type="button" id="wmZin" aria-label="Zoom in">+</button><button type="button" id="wmZout" aria-label="Zoom out">&minus;</button></div>
-        <div class="wm-tip" id="wmTip"></div>
-      </div>
-      <div class="wm-legend">
-        <span><i></i>Player country</span>
-        <span><i class="d"></i>USA / Austria states (no player yet)</span>
-        <span class="hint">Drag to pan &middot; Ctrl + scroll or pinch to zoom</span>
-      </div>
+      <div class="pm-stage" id="pmStage"><p class="pm-empty">Loading…</p></div>
+      <div class="pm-info" id="pmInfo"></div>
+      <div class="wm-legend"><span><i></i>Has players</span><span><i class="d"></i>No player yet</span></div>
     </div>
-    <div class="wm-sum" id="wmSum"></div>
-    <div class="wm-list" id="wmList"></div>
+    <div class="wm-sum" id="pmSum"></div>
   </div>
 </section>
 
@@ -2495,9 +2499,9 @@ onValue(gamesRef, function(snap){
 </script>
 
 <script type="module">
-// ── Player Map ──
-// Highlights every country that has a BYTS player (live from Firebase "roster/*"),
-// and always draws USA + Austria with all of their states.
+// ── Player Map (tile version — no external libraries, only Firebase) ──
+// Reads Firebase "roster/*", groups players by country (flag / region) and shows
+// clickable tiles: Countries, every USA state, every Austrian state.
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
@@ -2513,224 +2517,106 @@ const firebaseConfig = {
 };
 const db = getDatabase(getApps().length ? getApps()[0] : initializeApp(firebaseConfig));
 
-const W = 960, H = 500;
-const URL_D3 = 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js';
-const URL_TOPO = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';
-const URL_WORLD = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json';
-const URL_US = 'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json';
-const URLS_AT = [
-  'https://cdn.jsdelivr.net/gh/ginseng666/GeoJSON-TopoJSON-Austria@master/2021/simplified-95/laender_95_geo.json',
-  'https://raw.githubusercontent.com/ginseng666/GeoJSON-TopoJSON-Austria/master/2021/simplified-95/laender_95_geo.json'
+// Tile layouts: { column: label } per row
+const US_ROWS = [
+  {0:'AK',10:'ME'}, {9:'VT',10:'NH'},
+  {0:'WA',1:'ID',2:'MT',3:'ND',4:'MN',5:'IL',6:'WI',7:'MI',8:'NY',9:'RI',10:'MA'},
+  {0:'OR',1:'NV',2:'WY',3:'SD',4:'IA',5:'IN',6:'OH',7:'PA',8:'NJ',9:'CT'},
+  {0:'CA',1:'UT',2:'CO',3:'NE',4:'MO',5:'KY',6:'WV',7:'VA',8:'MD',9:'DE'},
+  {1:'AZ',2:'NM',3:'KS',4:'AR',5:'TN',6:'NC',7:'SC',8:'DC'},
+  {3:'OK',4:'LA',5:'MS',6:'AL',7:'GA'}, {0:'HI',3:'TX',8:'FL'}
 ];
-const US_NAME = 'United States of America', AT_NAME = 'Austria';
+const AT_ROWS = [
+  {2:'Upper Austria',3:'Lower Austria',4:'Vienna'},
+  {0:'Vorarlberg',1:'Tyrol',2:'Salzburg',3:'Styria',4:'Burgenland'},
+  {2:'Carinthia'}
+];
+const US_NAMES = {};
+('AK=Alaska;AL=Alabama;AR=Arkansas;AZ=Arizona;CA=California;CO=Colorado;CT=Connecticut;DC=Washington D.C.;DE=Delaware;FL=Florida;GA=Georgia;HI=Hawaii;IA=Iowa;ID=Idaho;IL=Illinois;IN=Indiana;KS=Kansas;KY=Kentucky;LA=Louisiana;MA=Massachusetts;MD=Maryland;ME=Maine;MI=Michigan;MN=Minnesota;MO=Missouri;MS=Mississippi;MT=Montana;NC=North Carolina;ND=North Dakota;NE=Nebraska;NH=New Hampshire;NJ=New Jersey;NM=New Mexico;NV=Nevada;NY=New York;OH=Ohio;OK=Oklahoma;OR=Oregon;PA=Pennsylvania;RI=Rhode Island;SC=South Carolina;SD=South Dakota;TN=Tennessee;TX=Texas;UT=Utah;VA=Virginia;VT=Vermont;WA=Washington;WI=Wisconsin;WV=West Virginia;WY=Wyoming')
+  .split(';').forEach(s => { const [k, v] = s.split('='); US_NAMES[k] = v; });
 
-// [[lonMin, latMin],[lonMax, latMax]] per view
-const VIEWS = {
-  world:  null,
-  europe: [[-12, 34], [46, 60]],
-  asia:   [[26, 8], [100, 56]],
-  na:     [[-170, 15], [-52, 72]],
-  austria:[[9.3, 46.2], [17.3, 49.2]]
-};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rn = null; try { rn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
 
-const ALIAS = {
-  'united states':US_NAME, 'usa':US_NAME, 'us':US_NAME, 'united states of america':US_NAME,
-  'bosnia & herzegovina':'Bosnia and Herz.', 'bosnia and herzegovina':'Bosnia and Herz.',
-  'dominican republic':'Dominican Rep.', 'czech republic':'Czechia', 'türkiye':'Turkey', 'turkiye':'Turkey',
-  'congo - kinshasa':'Dem. Rep. Congo', 'dr congo':'Dem. Rep. Congo', 'congo - brazzaville':'Congo',
-  'central african republic':'Central African Rep.', 'south sudan':'S. Sudan', 'equatorial guinea':'Eq. Guinea',
-  'eswatini':'eSwatini', 'myanmar (burma)':'Myanmar', 'western sahara':'W. Sahara', 'solomon islands':'Solomon Is.',
-  'falkland islands':'Falkland Is.', 'palestinian territories':'Palestine', 'uk':'United Kingdom', 'côte d’ivoire':"Côte d'Ivoire",
-  'north macedonia':'North Macedonia', 'macedonia':'North Macedonia'
-};
-const DISPLAY = {}; DISPLAY[US_NAME] = 'USA';
+let byC = {}, view = 'countries', sel = null, loaded = false;
 
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.async=true;s.onload=res;s.onerror=()=>rej(new Error('script '+u));document.head.appendChild(s);});}
-async function getJSON(urls){
-  for(const u of [].concat(urls)){ try{ const r=await fetch(u); if(r.ok) return await r.json(); }catch(e){} }
-  return null;
+function countryOf(p) {
+  let code = String(p.flag || '').toLowerCase(), name = '';
+  if (code.length === 2 && rn) { try { name = rn.of(code.toUpperCase()); } catch (e) {} }
+  if (!name && p.region) name = String(p.region).split(/\s[–—-]\s/).pop().trim();
+  if (!name) return null;
+  if (/^(usa|us|united states( of america)?)$/i.test(name)) { name = 'United States'; code = 'us'; }
+  return { key: name.toLowerCase(), name, code: code.length === 2 ? code : '' };
 }
 
-let regn = null; try{ regn = new Intl.DisplayNames(['en'],{type:'region'}); }catch(e){}
-function countryOf(p){
-  let n = null;
-  if(p.flag && regn){ try{ n = regn.of(String(p.flag).toUpperCase()); }catch(e){} }
-  if(!n && p.region){ n = String(p.region).split(/\s[–—-]\s/).pop().trim(); }
-  if(!n) return null;
-  return ALIAS[n.toLowerCase()] || n;
-}
-
-// ---- state ----
-let d3, topojson, svg, gz, zoom, path, projection;
-let worldFeats = [], usFeats = [], atFeats = [];
-let byCountry = {};          // atlasName -> { name, flag, players:[{name,num}] }
-let ready = false;
-const tip = document.getElementById('wmTip'), stage = document.getElementById('wmStage');
-
-function playersLine(c){
-  if(!c || !c.players.length) return '<span>No player yet</span>';
-  return '<span>' + c.players.length + ' player' + (c.players.length===1?'':'s') + ': ' + c.players.map(p=>esc(p.name)).join(', ') + '</span>';
-}
-function showTip(ev, title, c){
-  const r = stage.getBoundingClientRect();
-  tip.innerHTML = '<b>' + esc(title) + '</b>' + playersLine(c);
-  tip.style.left = (ev.clientX - r.left) + 'px';
-  tip.style.top = (ev.clientY - r.top) + 'px';
-  tip.style.opacity = 1;
-}
-function hideTip(){ tip.style.opacity = 0; }
-
-function viewTransform(box){
-  if(!box) return d3.zoomIdentity;
-  const a = projection([box[0][0], box[1][1]]), b = projection([box[1][0], box[0][1]]);
-  const c = projection([box[0][0], box[0][1]]), d = projection([box[1][0], box[1][1]]);
-  const xs = [a[0],b[0],c[0],d[0]], ys = [a[1],b[1],c[1],d[1]];
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const k = Math.min(110, 0.9 * Math.min(W/(x1-x0), H/(y1-y0)));
-  return d3.zoomIdentity.translate(W/2 - k*(x0+x1)/2, H/2 - k*(y0+y1)/2).scale(k);
-}
-function goTo(view){
-  if(!ready) return;
-  document.querySelectorAll('#wmTabs .wm-tab').forEach(b=>b.classList.toggle('on', b.dataset.view===view));
-  svg.transition().duration(900).call(zoom.transform, viewTransform(VIEWS[view]));
-}
-
-function onZoom(ev){
-  const k = ev.transform.k;
-  gz.attr('transform', ev.transform);
-  gz.selectAll('text.wm-lbl.cn').attr('font-size', 11/k).style('display', k >= 2 ? null : 'none').attr('stroke-width', 2.4/k);
-  gz.selectAll('text.wm-lbl.st.us').attr('font-size', 8/k).style('display', k >= 4.5 ? null : 'none').attr('stroke-width', 2/k);
-  gz.selectAll('text.wm-lbl.st.at').attr('font-size', 9/k).style('display', k >= 16 ? null : 'none').attr('stroke-width', 2/k);
-}
-
-function draw(){
-  gz.selectAll('*').remove();
-  const hide = new Set();
-  if(usFeats.length) hide.add(US_NAME);
-  if(atFeats.length) hide.add(AT_NAME);
-  gz.append('path').attr('class','wm-sphere').attr('d', path({type:'Sphere'}));
-  gz.append('path').attr('class','wm-grat').attr('d', path(d3.geoGraticule10()));
-
-  // faint land silhouettes for context (no borders, no labels) — only player countries are coloured
-  gz.append('g').selectAll('path').data(worldFeats.filter(f=>!hide.has(f.properties.name) && !byCountry[f.properties.name]))
-    .join('path').attr('class','wm-ctx').attr('d', path);
-
-  // highlighted player countries (world shapes), excluding USA/Austria which are drawn as states
-  gz.append('g').selectAll('path').data(worldFeats.filter(f=>byCountry[f.properties.name] && !hide.has(f.properties.name)))
-    .join('path').attr('class','wm-c').attr('d', path)
-    .on('mousemove', (e,f)=>showTip(e, DISPLAY[f.properties.name]||f.properties.name, byCountry[f.properties.name]))
-    .on('mouseleave', hideTip);
-
-  // USA + Austria: every state, always shown
-  const usC = byCountry[US_NAME], atC = byCountry[AT_NAME];
-  gz.append('g').selectAll('path').data(usFeats).join('path')
-    .attr('class', 'wm-s' + (usC ? '' : ' dim')).attr('d', path)
-    .on('mousemove', (e,f)=>showTip(e, f.properties.name + ' · USA', usC)).on('mouseleave', hideTip);
-  gz.append('g').selectAll('path').data(atFeats).join('path')
-    .attr('class', 'wm-s' + (atC ? '' : ' dim')).attr('d', path)
-    .on('mousemove', (e,f)=>showTip(e, (f.properties.name||'') + ' · Austria', atC)).on('mouseleave', hideTip);
-
-  // labels
-  const lg = gz.append('g');
-  const labelFor = {};
-  worldFeats.forEach(f=>{ labelFor[f.properties.name] = f; });
-  const names = new Set(Object.keys(byCountry)); names.add(AT_NAME); names.add(US_NAME);
-  names.forEach(n=>{
-    const f = labelFor[n]; if(!f) return;
-    let xy = n===US_NAME ? projection([-98, 39.5]) : path.centroid(f);
-    if(!xy || isNaN(xy[0])) return;
-    lg.append('text').attr('class','wm-lbl cn').attr('x',xy[0]).attr('y',xy[1]).text(DISPLAY[n]||n);
-  });
-  usFeats.forEach(f=>{ const c = path.centroid(f); if(isNaN(c[0])) return;
-    lg.append('text').attr('class','wm-lbl st us').attr('x',c[0]).attr('y',c[1]).text(f.properties.name); });
-  atFeats.forEach(f=>{ const c = path.centroid(f); if(isNaN(c[0])) return;
-    lg.append('text').attr('class','wm-lbl st at').attr('x',c[0]).attr('y',c[1]).text(f.properties.name||''); });
-
-  // re-apply label sizes for the current zoom
-  onZoom({transform: d3.zoomTransform(svg.node())});
-}
-
-function renderList(){
-  const list = document.getElementById('wmList'), sum = document.getElementById('wmSum');
-  const rows = Object.values(byCountry).sort((a,b)=>b.players.length-a.players.length || a.name.localeCompare(b.name));
-  const total = new Set(rows.flatMap(r=>r.players.map(p=>p.key))).size;
-  sum.textContent = rows.length ? (rows.length + ' countries · ' + total + ' players') : '';
-  list.innerHTML = rows.map(r =>
-    '<div class="wm-item" data-c="' + esc(r.atlas) + '"><div class="wm-item-top">' +
-    (r.flag ? '<img src="https://flagcdn.com/w40/' + esc(r.flag) + '.png" alt=""/>' : '') +
-    '<b>' + esc(DISPLAY[r.atlas]||r.name) + '</b><em>' + r.players.length + '</em></div>' +
-    '<div class="wm-names">' + r.players.map(p=>'<span>'+esc(p.name)+'</span>'+(p.num?' <small>'+esc(p.num)+'</small>':'')).join(' · ') + '</div></div>'
-  ).join('');
-  list.querySelectorAll('.wm-item').forEach(el=>el.addEventListener('click',()=>{
-    const f = worldFeats.find(x=>x.properties.name===el.dataset.c); if(!f || !ready) return;
-    const b = d3.geoBounds(f);
-    let box = b;
-    if(el.dataset.c===US_NAME) box = VIEWS.na;
-    document.getElementById('map').scrollIntoView({behavior:'smooth', block:'start'});
-    document.querySelectorAll('#wmTabs .wm-tab').forEach(t=>t.classList.remove('on'));
-    const tr = viewTransform(box);
-    svg.transition().duration(900).call(zoom.transform, tr);
+function applyRoster(all) {
+  byC = {};
+  Object.values(all || {}).forEach(group => Object.values(group || {}).forEach(p => {
+    if (!p || !p.name || !p.num || p.num === '—') return;          // skip open slots
+    const c = countryOf(p); if (!c) return;
+    const e = byC[c.key] || (byC[c.key] = { key: c.key, name: c.name, code: c.code, players: [] });
+    if (!e.code && c.code) e.code = c.code;
+    const key = p.num + '|' + p.name;
+    if (e.players.some(x => x.key === key)) return;               // same player in several games
+    e.players.push({ key, name: p.name, num: p.num });
   }));
+  loaded = true; draw();
 }
 
-function applyRoster(all){
-  const seen = {}; byCountry = {};
-  Object.values(all || {}).forEach(group=>{
-    Object.values(group || {}).forEach(p=>{
-      if(!p || !p.name || !p.num || p.num==='—') return;       // skip open slots
-      const atlas = countryOf(p); if(!atlas) return;
-      const key = p.num + '|' + p.name;
-      const c = byCountry[atlas] || (byCountry[atlas] = { atlas, name: atlas, flag: p.flag || '', players: [] });
-      if(!c.flag && p.flag) c.flag = p.flag;
-      if(c.players.some(x=>x.key===key)) return;               // same player listed in several games
-      c.players.push({ key, name: p.name, num: p.num });
-    });
-  });
-  // keep only countries that actually exist on the map
-  if(worldFeats.length){
-    const known = new Set(worldFeats.map(f=>f.properties.name));
-    Object.keys(byCountry).forEach(k=>{ if(!known.has(k)) delete byCountry[k]; });
+function draw() {
+  document.querySelectorAll('#pmTabs .wm-tab').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  let h = '';
+  if (view === 'countries') {
+    const rows = Object.values(byC).sort((a, b) => b.players.length - a.players.length || a.name.localeCompare(b.name));
+    h = rows.length
+      ? '<div class="pm-grid wide">' + rows.map(c =>
+          '<button type="button" class="pm-t c on' + (sel && sel.k === c.key && !sel.s ? ' sel' : '') + '" data-k="' + esc(c.key) + '">' +
+          (c.code ? '<img src="https://flagcdn.com/w40/' + esc(c.code) + '.png" alt="" onerror="this.remove()">' : '') +
+          '<b>' + esc(c.name) + '</b><small>' + c.players.length + ' player' + (c.players.length === 1 ? '' : 's') + '</small></button>').join('') + '</div>'
+      : '<p class="pm-empty">' + (loaded ? 'No players yet.' : 'Loading…') + '</p>';
+  } else {
+    const us = view === 'usa', rows = us ? US_ROWS : AT_ROWS, k = us ? 'united states' : 'austria', has = !!byC[k];
+    h = '<div class="pm-grid" style="grid-template-columns:repeat(' + (us ? 11 : 5) + ',1fr);max-width:' + (us ? 780 : 560) + 'px">';
+    rows.forEach((row, r) => Object.keys(row).forEach(col => {
+      const label = row[col], name = us ? US_NAMES[label] : label;
+      h += '<button type="button" class="pm-t' + (has ? ' on' : '') + (sel && sel.k === k && sel.s === name ? ' sel' : '') +
+           '" style="grid-column:' + (+col + 1) + ';grid-row:' + (r + 1) + '" data-k="' + k + '" data-s="' + esc(name) + '" title="' + esc(name) + '">' + esc(label) + '</button>';
+    }));
+    h += '</div>';
   }
-  if(ready) draw();
-  renderList();
+  $('pmStage').innerHTML = h;
+  const n = Object.keys(byC).length, total = new Set(Object.values(byC).flatMap(c => c.players.map(p => p.key))).size;
+  $('pmSum').textContent = n ? n + ' countries · ' + total + ' players' : '';
+  info();
 }
 
-let latestRoster = null;
-async function init(){
-  try{
-    await Promise.all([loadScript(URL_D3), loadScript(URL_TOPO)]);
-    d3 = window.d3; topojson = window.topojson;
-    const [world, us, at] = await Promise.all([ getJSON(URL_WORLD), getJSON(URL_US), getJSON(URLS_AT) ]);
-    if(!world) throw new Error('world data');
-    worldFeats = topojson.feature(world, world.objects.countries).features;
-    usFeats = us ? topojson.feature(us, us.objects.states).features : [];
-    atFeats = at && at.features ? at.features : [];
-
-    projection = d3.geoNaturalEarth1().fitSize([W,H], {type:'Sphere'});
-    path = d3.geoPath(projection);
-    svg = d3.select('#wmSvg');
-    gz = svg.append('g');
-    zoom = d3.zoom().scaleExtent([1,120]).translateExtent([[0,0],[W,H]]).extent([[0,0],[W,H]])
-      .filter(e => e.type==='wheel' ? (e.ctrlKey||e.metaKey) : (e.type.indexOf('touch')===0 ? e.touches.length>1 : !e.button))
-      .on('zoom', onZoom);
-    svg.call(zoom);
-    ready = true;
-    document.getElementById('wmLoad').style.display = 'none';
-    if(latestRoster) applyRoster(latestRoster); else draw();
-
-    document.getElementById('wmZin').onclick  = ()=>svg.transition().duration(300).call(zoom.scaleBy, 1.8);
-    document.getElementById('wmZout').onclick = ()=>svg.transition().duration(300).call(zoom.scaleBy, 1/1.8);
-    document.querySelectorAll('#wmTabs .wm-tab').forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.view)));
-  }catch(err){
-    console.error('Player map failed:', err);
-    document.getElementById('wmLoad').textContent = 'Could not load the map.';
+function info() {
+  const el = $('pmInfo');
+  if (!sel) { el.innerHTML = '<span class="pm-hint">Click a ' + (view === 'countries' ? 'country' : 'state') + ' to see its players.</span>'; return; }
+  const c = byC[sel.k], cname = c ? c.name : (sel.k === 'austria' ? 'Austria' : 'United States');
+  let h = '<b>' + esc(sel.s ? sel.s + ' · ' + cname : cname) + '</b>';
+  if (!c || !c.players.length) h += '<span>No player yet</span>';
+  else {
+    if (sel.s) h += '<small>Players from ' + esc(cname) + ' (states aren\u2019t tracked per player yet)</small><br>';
+    h += c.players.map(p => '<span class="pl">' + esc(p.name) + '</span> <small>' + esc(p.num) + '</small>').join(' · ');
   }
+  el.innerHTML = h;
 }
 
-onValue(ref(db,'roster'), snap=>{ latestRoster = snap.exists() ? snap.val() : {}; applyRoster(latestRoster); },
-  err=>{ console.error('Map roster listener error:', err); });
-init();
+$('pmStage').addEventListener('click', e => {
+  const t = e.target.closest('[data-k]'); if (!t) return;
+  sel = { k: t.dataset.k, s: t.dataset.s || '' };
+  draw();
+});
+$('pmTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  view = b.dataset.v; sel = null; draw();
+});
+
+draw();
+onValue(ref(db, 'roster'), snap => applyRoster(snap.exists() ? snap.val() : {}),
+  err => { console.error('Player map roster error:', err); $('pmStage').innerHTML = '<p class="pm-empty">Could not load players.</p>'; });
 </script>
 
 <script type="module">
