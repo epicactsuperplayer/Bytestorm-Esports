@@ -524,6 +524,11 @@
   .game-check-item{background:#080808;border:1px solid var(--b2);color:var(--m1);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:9px 12px;border-radius:4px;cursor:pointer;text-align:left;transition:all .2s}
   .game-check-item:hover{border-color:#444;color:#fff}
   .game-check-item.active{background:#fff;color:#000;border-color:#fff;font-weight:700}
+  .num-msg{display:none;font-size:12px;font-weight:600;margin-top:7px;text-align:center}
+  .num-msg.show{display:block}
+  .num-msg.bad{color:#f87171}
+  .num-msg.ok{color:#4ade80}
+  .fg input.invalid{border-color:#f87171!important}
   .fg-hint{font-weight:400!important;text-transform:none!important;letter-spacing:0!important;color:var(--m2)!important;display:inline!important}
   @media(max-width:420px){.game-check-grid{grid-template-columns:1fr}}
   /* Hamburger */
@@ -868,6 +873,7 @@ document.addEventListener('click',function(e){const w=document.getElementById('h
       <div class="m-title" data-i18n="applyTitle">Apply Now</div>
       <p class="m-sub" data-i18n="applySub">Fill it in — we'll reach out if you match the standard.</p>
       <div class="fg"><label data-i18n="lblName">Player Name *</label><input type="text" id="f-name" data-i18n-ph="phName" placeholder="Your real name"/></div>
+      <div class="fg"><label data-i18n="lblEmail">Email *</label><input type="email" id="f-email" data-i18n-ph="phEmail" placeholder="you@example.com" autocomplete="email"/></div>
 
       <div class="fg">
         <label data-i18n="lblApplyingAs">Applying As *</label>
@@ -928,7 +934,7 @@ document.addEventListener('click',function(e){const w=document.getElementById('h
           <option>Moderator</option>
         </select>
       </div>
-      <div class="fg fg-num"><label data-i18n="lblJersey">Jersey Number — pick your favourite #</label><input type="number" id="f-num" placeholder="63" min="1" max="999"/></div>
+      <div class="fg fg-num"><label data-i18n="lblJersey">Jersey Number — pick your favourite #</label><input type="number" id="f-num" placeholder="63" min="1" max="999" inputmode="numeric"/><div class="num-msg" id="numMsg" aria-live="polite"></div></div>
 
       <div class="fg">
         <label data-i18n="lblDiscord">Do You Have Discord? *</label>
@@ -1510,6 +1516,8 @@ function resetApplyForm(){
   document.getElementById('f-name').value='';
   document.getElementById('f-gtag').value='';
   document.getElementById('f-num').value='';
+  document.getElementById('f-email').value='';
+  checkNumLive();
   document.getElementById('f-discord-user').value='';
   document.getElementById('f-discord-display').value='';
   document.getElementById('f-msg').value='';
@@ -1547,6 +1555,52 @@ function selectDiscord(val){
   document.getElementById('discordFieldWrapper').style.display = (val==='yes') ? 'block' : 'none';
 }
 
+// ── Jersey number limiter ──
+// Used numbers come live from the Firebase rosters (see the "Roster Numbers" module near the
+// end of the page, which fills window.__bytsRosterNums). Taken numbers are blocked.
+function trX(key, fallback){
+  var lang=document.documentElement.getAttribute('lang')||'en';
+  var t=translations[lang]||translations.en;
+  return (t&&t[key])||(translations.en&&translations.en[key])||fallback;
+}
+function usedJerseyMap(){
+  var out={}, m=window.__bytsRosterNums||{};
+  Object.keys(m).forEach(function(k){
+    (m[k]||[]).forEach(function(raw){
+      var n=parseInt(String(raw).replace(/\D/g,''),10);
+      if(!isNaN(n)) out[n]=true;
+    });
+  });
+  return out;
+}
+function isNumTaken(n){ return !!usedJerseyMap()[parseInt(n,10)]; }
+function checkNumLive(){
+  var inp=document.getElementById('f-num'), msg=document.getElementById('numMsg');
+  if(!inp||!msg) return;
+  var v=inp.value.trim();
+  msg.className='num-msg'; msg.textContent=''; inp.classList.remove('invalid');
+  if(!v) return;
+  var n=parseInt(v,10);
+  if(!/^\d{1,3}$/.test(v)||n<1){
+    msg.textContent=trX('numInvalid','Enter a whole number from 1 to 999.');
+    msg.className='num-msg show bad'; inp.classList.add('invalid'); return;
+  }
+  if(isNumTaken(n)){
+    msg.textContent=trX('numTaken','Number #{n} is already taken — please pick another.').replace('{n}',n);
+    msg.className='num-msg show bad'; inp.classList.add('invalid'); return;
+  }
+  // Only claim "available" once the rosters have actually loaded
+  if(Object.keys(window.__bytsRosterNums||{}).length){
+    msg.textContent=trX('numFree','Number #{n} is available ✓').replace('{n}',n);
+    msg.className='num-msg show ok';
+  }
+}
+(function(){
+  var inp=document.getElementById('f-num');
+  if(inp) inp.addEventListener('input',checkNumLive);
+  window.addEventListener('byts-nums-updated',checkNumLive);
+})();
+
 // ── Apply ──
 function buildAppData(){
   var name=document.getElementById('f-name').value.trim();
@@ -1557,6 +1611,12 @@ function buildAppData(){
   var msg=document.getElementById('f-msg').value.trim();
 
   if(!name){alert('Please fill in all required fields (marked with *).'); return null}
+  var email=document.getElementById('f-email').value.trim();
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert(trX('emailInvalid','Please enter a valid email address.')); return null}
+  if(num){
+    if(!/^\d{1,3}$/.test(num)||parseInt(num,10)<1){alert(trX('numInvalid','Enter a whole number from 1 to 999.')); return null}
+    if(isNumTaken(num)){alert(trX('numTaken','Number #{n} is already taken — please pick another.').replace('{n}',parseInt(num,10))); checkNumLive(); return null}
+  }
   if(appType==='gamer' && !gtag){alert('Please fill in all required fields (marked with *).'); return null}
   if(appType==='gamer' && selectedGames.length===0){alert('Please select at least one game.'); return null}
   if(!hasDiscordVal){alert('Please tell us whether you have Discord.'); return null}
@@ -1573,6 +1633,7 @@ function buildAppData(){
   var subject='Bytestorm Application — '+(appType==='gamer'?gtag:name)+' ('+(appType==='gamer'?gamesText:'Staff')+')';
   var body='=== BYTESTORM ESPORTS APPLICATION ===\n\n'
     +'Player Name:      '+name+'\n'
+    +'Email:            '+email+'\n'
     +(appType==='gamer' ? ('Gamer Tag:        '+gtag+'\n') : '')
     +'Applying As:      '+(appType==='gamer'?'Gamer':'Staff')+'\n'
     +(appType==='gamer' ? ('Game(s):          '+gamesText+'\n') : '')
@@ -1583,7 +1644,7 @@ function buildAppData(){
     +(hasDiscordVal==='yes' ? ('Discord Username: '+discordUser+'\nDiscord Display:  '+discordDisplay+'\n') : '')
     +'\n--- Message ---\n'+msg+'\n\n'
     +'=====================================';
-  return {subject:subject, body:body};
+  return {subject:subject, body:body, name:name, email:email};
 }
 
 // ── Automatic application sending (Web3Forms) ──
@@ -1624,6 +1685,8 @@ function sendApp(){
       access_key:WEB3FORMS_KEY,
       subject:data.subject,
       from_name:'Bytestorm Website Applications',
+      name:data.name,
+      email:data.email, // applicant's address -> hitting Reply in your inbox answers them directly
       message:data.body,
       botcheck:''
     })
@@ -1812,6 +1875,23 @@ var langMeta={
   it:{flag:'it',code:'IT'},de:{flag:'de',code:'DE'},nl:{flag:'nl',code:'NL'},ja:{flag:'jp',code:'JA'},
   hu:{flag:'hu',code:'HU'},fr:{flag:'fr',code:'FR'},es:{flag:'es',code:'ES'},pt:{flag:'pt',code:'PT'},'pt-br':{flag:'br',code:'BR'},tr:{flag:'tr',code:'TR'}
 };
+var extraTr={
+  en:{lblEmail:'Email *',phEmail:'you@example.com',numTaken:'Number #{n} is already taken — please pick another.',numFree:'Number #{n} is available ✓',numInvalid:'Enter a whole number from 1 to 999.',emailInvalid:'Please enter a valid email address.'},
+  de:{lblEmail:'E-Mail *',phEmail:'du@beispiel.de',numTaken:'Nummer #{n} ist bereits vergeben — bitte wähle eine andere.',numFree:'Nummer #{n} ist frei ✓',numInvalid:'Gib eine ganze Zahl von 1 bis 999 ein.',emailInvalid:'Bitte gib eine gültige E-Mail-Adresse ein.'},
+  'de-at':{lblEmail:'E-Mail *',phEmail:'du@beispiel.at',numTaken:'Nummer #{n} is scho vergeben — nimm bitte a andere.',numFree:'Nummer #{n} is frei ✓',numInvalid:'Gib a gaunze Zoi vo 1 bis 999 ei.',emailInvalid:'Gib bitte a gültige E-Mail-Adresse ei.'},
+  nl:{lblEmail:'E-mail *',phEmail:'jij@voorbeeld.nl',numTaken:'Nummer #{n} is al bezet — kies een ander nummer.',numFree:'Nummer #{n} is beschikbaar ✓',numInvalid:'Voer een geheel getal van 1 tot 999 in.',emailInvalid:'Voer een geldig e-mailadres in.'},
+  it:{lblEmail:'Email *',phEmail:'tu@esempio.it',numTaken:'Il numero #{n} è già preso — scegline un altro.',numFree:'Il numero #{n} è disponibile ✓',numInvalid:'Inserisci un numero intero da 1 a 999.',emailInvalid:'Inserisci un indirizzo email valido.'},
+  fr:{lblEmail:'E-mail *',phEmail:'toi@exemple.fr',numTaken:'Le numéro #{n} est déjà pris — choisis-en un autre.',numFree:'Le numéro #{n} est disponible ✓',numInvalid:'Entre un nombre entier de 1 à 999.',emailInvalid:'Entre une adresse e-mail valide.'},
+  es:{lblEmail:'Email *',phEmail:'tu@ejemplo.com',numTaken:'El número #{n} ya está ocupado — elige otro.',numFree:'El número #{n} está disponible ✓',numInvalid:'Introduce un número entero del 1 al 999.',emailInvalid:'Introduce un correo electrónico válido.'},
+  pt:{lblEmail:'E-mail *',phEmail:'tu@exemplo.pt',numTaken:'O número #{n} já está ocupado — escolhe outro.',numFree:'O número #{n} está disponível ✓',numInvalid:'Introduz um número inteiro de 1 a 999.',emailInvalid:'Introduz um e-mail válido.'},
+  'pt-br':{lblEmail:'E-mail *',phEmail:'voce@exemplo.com.br',numTaken:'O número #{n} já está em uso — escolha outro.',numFree:'O número #{n} está disponível ✓',numInvalid:'Digite um número inteiro de 1 a 999.',emailInvalid:'Digite um e-mail válido.'},
+  ar:{lblEmail:'البريد الإلكتروني *',phEmail:'you@example.com',numTaken:'الرقم #{n} مستخدم بالفعل — اختر رقمًا آخر.',numFree:'الرقم #{n} متاح ✓',numInvalid:'أدخل رقمًا صحيحًا من 1 إلى 999.',emailInvalid:'يرجى إدخال بريد إلكتروني صالح.'},
+  'ar-sy':{lblEmail:'الإيميل *',phEmail:'you@example.com',numTaken:'الرقم #{n} محجوز — اختار رقم تاني.',numFree:'الرقم #{n} متاح ✓',numInvalid:'دخّل رقم صحيح من 1 لـ 999.',emailInvalid:'دخّل إيميل صحيح.'},
+  tr:{lblEmail:'E-posta *',phEmail:'sen@ornek.com',numTaken:'#{n} numarası zaten alınmış — başka bir numara seç.',numFree:'#{n} numarası müsait ✓',numInvalid:'1 ile 999 arasında bir tam sayı gir.',emailInvalid:'Geçerli bir e-posta adresi gir.'},
+  ja:{lblEmail:'メールアドレス *',phEmail:'you@example.com',numTaken:'#{n}番はすでに使用されています。別の番号を選んでください。',numFree:'#{n}番は利用可能です ✓',numInvalid:'1〜999の整数を入力してください。',emailInvalid:'有効なメールアドレスを入力してください。'},
+  hu:{lblEmail:'E-mail *',phEmail:'te@pelda.hu',numTaken:'A(z) #{n} szám már foglalt — válassz másikat.',numFree:'A(z) #{n} szám szabad ✓',numInvalid:'Adj meg egy egész számot 1 és 999 között.',emailInvalid:'Adj meg egy érvényes e-mail-címet.'}
+};
+Object.keys(extraTr).forEach(function(l){ translations[l]=Object.assign(translations[l]||{}, extraTr[l]); });
 function toggleLangDD(e){
   if(e)e.stopPropagation();
   document.getElementById('langDD').classList.toggle('open');
@@ -2477,6 +2557,48 @@ onValue(earningsRef, function(snap){
   console.error('Earnings listener error:', err);
   earnGrid.innerHTML = '<div class="earn-empty">Could not load earnings.</div>';
 });
+</script>
+
+<script type="module">
+// ── Roster Numbers (Realtime Database, read-only) ──
+// Collects every jersey number that is already on a roster (all games + Staff + Academy)
+// into window.__bytsRosterNums so the Apply form can block numbers that are taken.
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAY49sWaN-DSKV10uyBB3CeOiABLCtFrSI",
+  authDomain: "bytestorm-friebase-server.firebaseapp.com",
+  databaseURL: "https://bytestorm-friebase-server-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bytestorm-friebase-server",
+  storageBucket: "bytestorm-friebase-server.firebasestorage.app",
+  messagingSenderId: "400056781433",
+  appId: "1:400056781433:web:9803b0711d85de437f62a8",
+  measurementId: "G-TKJ9JKK7ZF"
+};
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window.__bytsRosterNums = window.__bytsRosterNums || {};
+const watched = {};
+
+function watchNums(key){
+  if(watched[key]) return;
+  watched[key] = true;
+  onValue(ref(db, 'roster/' + key), function(snap){
+    const players = snap.exists() ? Object.values(snap.val()) : [];
+    window.__bytsRosterNums[key] = players.map(function(p){ return p && p.num; }).filter(Boolean);
+    window.dispatchEvent(new Event('byts-nums-updated'));
+  }, function(err){
+    console.error('Roster numbers listener error (' + key + '):', err);
+  });
+}
+
+watchNums('staff');
+watchNums('academy');
+onValue(ref(db, 'games'), function(snap){
+  if(snap.exists()) Object.keys(snap.val()).forEach(watchNums);
+}, function(err){ console.error('Games listener error (numbers):', err); });
 </script>
 
 <script>
