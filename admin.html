@@ -145,6 +145,16 @@
   }
   .rm-add:hover{border-color:#666}
   .rm-empty{font-size:13px;color:var(--m2);text-align:center;padding:20px 0}
+  /* ── Ranked Team BS ── */
+  .rk-team{border:1px solid var(--b2);border-radius:10px;padding:14px 16px;background:#0d0d0d;margin-bottom:12px}
+  .rk-team-name{font-weight:800;font-size:14px}
+  .rk-player{border:1px solid var(--b1);border-radius:8px;padding:10px 12px;background:#0a0a0a;margin-top:10px}
+  .rk-player.is-leader{border-color:#d97706;background:#120c02}
+  .rk-player input[type=text]{width:100%;background:#0d0d0d;border:1px solid var(--b2);color:var(--txt);border-radius:7px;padding:8px 9px;font-size:12.5px;font-family:inherit}
+  .rk-team > .rk-tname{width:100%;background:#0a0a0a;border:1px solid var(--b2);color:var(--txt);border-radius:7px;padding:9px 10px;font-size:14px;font-weight:800;font-family:inherit}
+  .rk-leader.active{background:#fde68a;color:#1c1000;border-color:#d97706}
+  .rk-count{font-size:11px;color:var(--m1);letter-spacing:.04em}
+  .rk-add-player:disabled{opacity:.45;cursor:default}
   .rm-status-row{display:flex;gap:8px;margin-top:8px}
   .rm-status-row .rm-mini.active{background:var(--accent);color:#0a0a0a;border-color:var(--accent)}
   .rm-suspend-until{margin-top:8px;display:none}
@@ -530,6 +540,26 @@
       </div>
     </div>
 
+    <div class="blade" data-blade="6">
+      <div class="card" id="rkCard" style="max-width:none">
+        <h1>Ranked Team BS</h1>
+        <p class="sub">Create Brawl Stars ranked squads (max 3 players each). Pick one player as the leader, and name each squad yourself. The site's Ranked section updates instantly.</p>
+
+        <label class="nm-label">Leader Title (shown on the site)</label>
+        <div class="rm-row">
+          <input type="text" id="rkLeaderTitle" placeholder="Squad Leader" maxlength="30">
+          <button type="button" class="rm-mini" id="rkTitleSaveBtn" style="max-width:90px">Save</button>
+        </div>
+
+        <div class="rk-list" id="rkList" style="margin-top:18px">
+          <div class="rm-empty">Loading ranked teams…</div>
+        </div>
+
+        <button type="button" class="rm-add" id="rkAddTeamBtn">+ Add Ranked Team</button>
+        <div class="status-msg" id="rkMsg"></div>
+      </div>
+    </div>
+
   </div>
 
   <div class="blades-arrow" id="bladeRight" aria-label="Next tool">
@@ -722,7 +752,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // ── Blades Carousel (Xbox 360 Dashboard style) ──
-const BLADE_NAMES = ['Live Match Tracker', 'Tournament Manager', 'Roster Manager', 'News Manager', 'Game Card Creator', 'Earnings Tracker'];
+const BLADE_NAMES = ['Live Match Tracker', 'Tournament Manager', 'Roster Manager', 'News Manager', 'Game Card Creator', 'Earnings Tracker', 'Ranked Team BS'];
 const blades = Array.from(document.querySelectorAll('.blade'));
 const bladeLeft = document.getElementById('bladeLeft');
 const bladeRight = document.getElementById('bladeRight');
@@ -1812,6 +1842,153 @@ nmSeedBtn.addEventListener('click', async () => {
     nmSeedMsg.className = 'status-msg err';
   } finally {
     nmSeedBtn.disabled = false;
+  }
+});
+
+// ── Ranked Team BS ──
+// Firebase: rankedTeams/{teamId} = { name, order, leaderId, players:{ pid:{ name, num, region, flag } } }
+//           rankedMeta/leaderTitle = "Squad Leader"
+// Max 3 players per team (enforced here and again on the public site).
+const RK_MAX = 3;
+const RK_DEFAULT_TITLE = 'Squad Leader';
+const rkList = document.getElementById('rkList');
+const rkAddTeamBtn = document.getElementById('rkAddTeamBtn');
+const rkMsg = document.getElementById('rkMsg');
+const rkLeaderTitle = document.getElementById('rkLeaderTitle');
+const rkTitleSaveBtn = document.getElementById('rkTitleSaveBtn');
+const rkTeamsRef = ref(db, 'rankedTeams');
+let rkCache = {};
+let rkTitle = RK_DEFAULT_TITLE;
+
+function rkFlash(msg, ok){
+  rkMsg.textContent = msg;
+  rkMsg.className = 'status-msg ' + (ok ? 'ok' : 'err');
+}
+
+function rkPlayerHtml(pid, p, isLeader){
+  return `<div class="rk-player ${isLeader ? 'is-leader' : ''}" data-pid="${pid}">
+    <div class="rm-row">
+      <input type="text" class="rk-pname" placeholder="Player name" value="${escHtml(p.name || '')}">
+      <input type="text" class="rk-pnum" placeholder="#63" value="${escHtml(p.num || '')}" style="max-width:90px">
+    </div>
+    <div class="rm-row">
+      <input type="text" class="rk-pregion" placeholder="Region (e.g. EU – Austria)" value="${escHtml(p.region || '')}">
+      <input type="text" class="rk-pflag" placeholder="Flag (e.g. at)" value="${escHtml(p.flag || '')}" style="max-width:110px">
+    </div>
+    <div class="rm-row">
+      <button type="button" class="rm-mini rk-leader ${isLeader ? 'active' : ''}" data-action="leader" data-pid="${pid}">${isLeader ? '★ ' + escHtml(rkTitle) : 'Make ' + escHtml(rkTitle)}</button>
+      <button type="button" class="rm-mini" data-action="removeplayer" data-pid="${pid}">Remove Player</button>
+    </div>
+  </div>`;
+}
+
+function rkTeamHtml(id, t){
+  const players = Object.entries(t.players || {});
+  const full = players.length >= RK_MAX;
+  return `<div class="rk-team" data-id="${id}">
+    <div class="rm-item-top">
+      <span class="rm-badge-preview">Ranked · BS</span>
+      <span class="rk-count">${players.length}/${RK_MAX} players</span>
+    </div>
+    <input type="text" class="rk-tname rk-team-name" style="width:100%;background:#0a0a0a;border:1px solid var(--b2);color:var(--txt);border-radius:7px;padding:9px 10px;font-size:14px;font-weight:800;font-family:inherit" placeholder="Team name (e.g. BYTS Rank Squad)" value="${escHtml(t.name || '')}" maxlength="40">
+    ${players.map(([pid, p]) => rkPlayerHtml(pid, p, t.leaderId === pid)).join('')}
+    <div class="rm-row" style="margin-top:12px">
+      <button type="button" class="rm-mini rk-add-player" data-action="addplayer" ${full ? 'disabled' : ''}>${full ? 'Team full (3/3)' : '+ Add Player'}</button>
+      <button type="button" class="rm-mini" data-action="saveteam">Save Team</button>
+    </div>
+    <button type="button" class="rm-remove" data-action="removeteam">Remove Team</button>
+  </div>`;
+}
+
+function renderRK(){
+  const entries = Object.entries(rkCache).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+  if(!entries.length){
+    rkList.innerHTML = '<div class="rm-empty">No ranked teams yet. Add one below.</div>';
+    return;
+  }
+  rkList.innerHTML = entries.map(([id, t]) => rkTeamHtml(id, t)).join('');
+}
+
+// Read the current form values for one team so no typed edits are lost when an action re-renders the list.
+function rkCollect(item){
+  const players = {};
+  item.querySelectorAll('.rk-player').forEach(el => {
+    players[el.dataset.pid] = {
+      name: el.querySelector('.rk-pname').value.trim(),
+      num: el.querySelector('.rk-pnum').value.trim(),
+      region: el.querySelector('.rk-pregion').value.trim(),
+      flag: el.querySelector('.rk-pflag').value.trim().toLowerCase()
+    };
+  });
+  return { name: item.querySelector('.rk-tname').value.trim(), players };
+}
+
+onValue(rkTeamsRef, (snap) => {
+  rkCache = snap.exists() ? snap.val() : {};
+  renderRK();
+}, (err) => {
+  rkList.innerHTML = '<div class="rm-empty">Could not load ranked teams: ' + escHtml(err.message) + '</div>';
+});
+
+onValue(ref(db, 'rankedMeta/leaderTitle'), (snap) => {
+  rkTitle = (snap.exists() && String(snap.val()).trim()) || RK_DEFAULT_TITLE;
+  if(document.activeElement !== rkLeaderTitle) rkLeaderTitle.value = rkTitle;
+  renderRK();
+});
+
+rkTitleSaveBtn.addEventListener('click', async () => {
+  const val = rkLeaderTitle.value.trim() || RK_DEFAULT_TITLE;
+  try{
+    await set(ref(db, 'rankedMeta/leaderTitle'), val);
+    rkFlash('Leader title saved.', true);
+    logAction('ranked: leader title', 'rankedMeta/leaderTitle');
+  } catch(e){ rkFlash('Error: ' + e.message, false); }
+});
+
+rkAddTeamBtn.addEventListener('click', async () => {
+  try{
+    await push(rkTeamsRef, { name: 'New Ranked Squad', order: Date.now(), leaderId: null, players: {} });
+    logAction('add ranked team', 'rankedTeams');
+  } catch(e){ rkFlash('Error: ' + e.message, false); }
+});
+
+rkList.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if(!btn || btn.disabled) return;
+  const action = btn.dataset.action;
+  const item = btn.closest('.rk-team');
+  const id = item.dataset.id;
+  const teamRef = ref(db, 'rankedTeams/' + id);
+  const cur = rkCache[id] || {};
+
+  try{
+    if(action === 'removeteam'){
+      if(!confirm('Remove this ranked team permanently?')) return;
+      await remove(teamRef);
+    } else {
+      const form = rkCollect(item);
+      const patch = { name: form.name || 'Unnamed Squad', players: Object.keys(form.players).length ? form.players : null, leaderId: cur.leaderId || null };
+
+      if(action === 'addplayer'){
+        if(Object.keys(form.players).length >= RK_MAX){ rkFlash('A ranked team can only have ' + RK_MAX + ' players.', false); return; }
+        const newId = push(ref(db, 'rankedTeams/' + id + '/players')).key;
+        form.players[newId] = { name: 'New Player', num: '', region: '', flag: '' };
+        patch.players = form.players;
+        if(!patch.leaderId) patch.leaderId = newId; // first player becomes leader by default
+      } else if(action === 'leader'){
+        patch.leaderId = btn.dataset.pid;
+      } else if(action === 'removeplayer'){
+        if(!confirm('Remove this player from the team?')) return;
+        delete form.players[btn.dataset.pid];
+        patch.players = Object.keys(form.players).length ? form.players : null;
+        if(patch.leaderId === btn.dataset.pid) patch.leaderId = null;
+      }
+      await update(teamRef, patch);
+      if(action === 'saveteam') rkFlash('Saved.', true);
+    }
+    logAction('ranked: ' + action, 'rankedTeams/' + id);
+  } catch(err){
+    rkFlash('Error: ' + err.message, false);
   }
 });
 </script>
