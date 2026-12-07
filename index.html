@@ -537,6 +537,47 @@
   #byteNav{display:none;flex-direction:column;gap:8px;margin-top:8px;background:#0a0a0a;border:1px solid #333;border-radius:6px;padding:10px;min-width:180px}
   #byteNav a{color:#fff;text-decoration:none;padding:6px 10px;border-radius:4px;border:1px solid #222;display:flex;align-items:center;gap:8px;font-size:13px}
   #byteNav a:hover{background:#1a1a1a}
+  /* Mobile navigation and usability improvements */
+  .mobile-nav-toggle{display:none;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:9px 12px;border:1px solid var(--b2);border-radius:9px;background:var(--s1);color:var(--txt);font:700 13px 'Inter',sans-serif;cursor:pointer}
+  .mobile-nav-toggle span:first-child{font-size:18px;line-height:1}
+  .nav-links a{display:inline-flex;align-items:center;min-height:44px}
+  #hamburgerBtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font:700 18px 'Inter',sans-serif}
+  #byteNav a{min-height:44px}
+  @media(max-width:900px){
+    nav{height:68px}
+    .mobile-nav-toggle{display:inline-flex}
+    .nav-links{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;z-index:301;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:10px 16px 14px;background:rgba(8,9,12,.98);border-bottom:1px solid var(--b1);box-shadow:0 16px 30px rgba(0,0,0,.35)}
+    .nav-links.open{display:flex}
+    .nav-links li{width:100%}
+    .nav-links a{display:flex;width:100%;min-height:46px;padding:0 12px;border-radius:8px;font-size:15px}
+    .nav-links a:active{background:var(--s2)}
+  }
+  @media(max-width:480px){
+    .nav-in{padding-right:10px;gap:6px}
+    .nav-actions{gap:6px}
+    .mobile-nav-toggle{padding:8px 10px}
+    .mobile-nav-toggle-label{display:none}
+    .lang-dd-btn{min-height:44px}
+    .nav-cta{min-height:44px;justify-content:center}
+    .wrap{padding-left:16px;padding-right:16px}
+    section.pad{padding:64px 0}
+    .news-grid{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+    .news-card,.news-body,.news-title-text,.news-sub{min-width:0;overflow-wrap:anywhere}
+    .news-body{padding:16px}
+  }
+  @media(max-width:360px){
+    .nav-in{padding-left:104px;padding-right:8px}
+    .nav-actions{gap:4px}
+    .nav-cta{padding-left:10px;padding-right:10px;font-size:12px}
+    .lang-dd-btn{padding-left:7px!important;padding-right:7px!important}
+    .games-grid{grid-template-columns:1fr}
+  }
+  /* Avoid narrow news-card overflow at every phone width, including 320px. */
+  @media(max-width:640px){.news-grid{grid-template-columns:minmax(0,1fr)}.news-img-wrap{height:clamp(140px,42vw,180px)}}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto!important}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
   /* Responsive */
   @media(max-width:1100px){.games-grid{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:860px){.tourn-grid{grid-template-columns:1fr}.soc-grid{grid-template-columns:repeat(2,1fr)}}
@@ -835,79 +876,18 @@
   html[data-theme="winter"] body::before{content:"";position:fixed;inset:0 0 auto 0;height:260px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% -20%,rgba(127,212,255,.16),transparent 70%)}
 
 
-  /* ── PLAYER MAP ── */
-  :root{--wm-acc:#e8e8e8;--wm-land:#101010;--wm-line:#2a2a2a;--wm-sea:#080808}
-  html[data-theme="winter"]{--wm-acc:#3FB4F0;--wm-land:#122a40;--wm-line:#33597C;--wm-sea:#0B1B2B}
-  .map-eye{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--m1);margin-bottom:10px}
-  .map-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(30px,4vw,50px);font-weight:900;text-transform:uppercase;color:#fff;line-height:1}
-  html[data-theme="winter"] .map-title{font-family:'Cinzel',serif;color:#7FD4FF;text-transform:none;letter-spacing:.04em;text-shadow:0 0 18px rgba(63,180,240,.35)}
-  html[data-theme="winter"] .map-eye{color:#9FD8F5}
-  .wm-tabs{display:flex;flex-wrap:wrap;gap:6px}
-  .wm-tab{background:var(--s1);color:var(--m2);border:1px solid var(--b2);border-radius:999px;padding:7px 14px;font:600 12px 'Inter',sans-serif;letter-spacing:.03em;cursor:pointer;transition:all .2s}
-  .wm-tab:hover{color:var(--txt);border-color:var(--m2)}
-  .wm-tab.on{background:var(--wm-acc);color:#000;border-color:var(--wm-acc)}
-  html[data-theme="winter"] .wm-tab.on{color:#fff}
-  .wm-card{background:var(--s1);border:1px solid var(--b1);border-radius:14px;overflow:hidden}
-  .wm-stage{position:relative;background:var(--wm-sea);aspect-ratio:960/500;width:100%}
-  .wm-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-  .wm-stage svg:active{cursor:grabbing}
-  .wm-sphere{fill:var(--wm-sea)}
-  .wm-grat{fill:none;stroke:var(--wm-line);stroke-width:.4;opacity:.35}
-  .wm-ctx{fill:var(--wm-land);stroke:none}
-  .wm-c,.wm-s{vector-effect:non-scaling-stroke;stroke:var(--wm-sea);stroke-width:.8;fill:var(--wm-acc);fill-opacity:.8;transition:fill-opacity .15s;cursor:pointer}
-  .wm-s{stroke:var(--wm-sea);stroke-width:.7}
-  .wm-s.dim{fill-opacity:.28}
-  .wm-c:hover,.wm-s:hover{fill-opacity:1}
-  .wm-lbl{fill:#fff;font-family:'Inter',sans-serif;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.85);stroke-width:2.4px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-  .wm-lbl.st{font-weight:600;opacity:.9}
-  .wm-tip{position:absolute;pointer-events:none;background:rgba(10,10,12,.94);border:1px solid var(--b2);color:#fff;padding:8px 11px;border-radius:8px;font:500 12px/1.4 'Inter',sans-serif;opacity:0;transform:translate(12px,12px);transition:opacity .12s;z-index:5;max-width:230px}
-  html[data-theme="winter"] .wm-tip{background:rgba(10,22,34,.96);border-color:#33597C}
-  .wm-tip b{display:block;font-size:13px}
-  .wm-tip span{color:var(--m2)}
-  .wm-ctrl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
-  .wm-ctrl button{width:32px;height:32px;border-radius:8px;background:var(--s1);color:var(--txt);border:1px solid var(--b2);font:700 16px 'Inter',sans-serif;cursor:pointer;line-height:1}
-  .wm-ctrl button:hover{border-color:var(--wm-acc)}
-  .wm-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--m2);font-size:13px;letter-spacing:.06em;z-index:3;background:var(--wm-sea)}
-  .wm-legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:12px 18px;border-top:1px solid var(--b1);font-size:11.5px;color:var(--m2)}
-  .wm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-2px;background:var(--wm-acc)}
-  .wm-legend i.d{opacity:.3}
-  .wm-legend .hint{margin-left:auto}
-  .wm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1px;background:var(--b1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-top:22px}
-  .wm-item{background:var(--s2);padding:16px 18px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:background .2s}
-  .wm-item:hover{background:var(--s1)}
-  .wm-item-top{display:flex;align-items:center;gap:10px}
-  .wm-item-top img{width:26px;height:18px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
-  .wm-item-top b{font-size:14px;color:#fff;font-weight:700;flex:1}
-  html[data-theme="winter"] .wm-item-top b{color:#EAF6FF}
-  .wm-item-top em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--m1);border:1px solid var(--b2);padding:2px 7px;border-radius:2px}
-  .wm-names{font-size:12.5px;color:var(--m2);line-height:1.5}
-  .wm-names span{color:var(--txt)}
-  .wm-sum{font-size:13px;color:var(--m2);margin-top:12px}
-  @media(max-width:640px){.wm-stage{aspect-ratio:4/3}.wm-legend .hint{margin-left:0;width:100%}}
-  /* ── PLAYER MAP (tile version) ── */
-  .pm-stage{padding:22px;background:var(--wm-sea,#080808)}
-  .pm-grid{display:grid;gap:6px;margin:0 auto}
-  .pm-grid.wide{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:none}
-  .pm-t{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:8px;border:1px solid var(--b2,#333);background:var(--s1,#111);color:var(--m2,#999);font:700 12px 'Inter',sans-serif;cursor:pointer;padding:2px;transition:border-color .15s,transform .15s}
-  .pm-t:hover{border-color:var(--txt,#fff);transform:translateY(-1px)}
-  .pm-t.on{background:var(--wm-acc,#e8e8e8);color:#000;border-color:var(--wm-acc,#e8e8e8)}
-  .pm-t.sel{outline:2px solid var(--txt,#fff);outline-offset:2px}
-  .pm-t.c{aspect-ratio:auto;padding:14px 10px}
-  .pm-t.c img{width:32px;height:22px;object-fit:cover;border-radius:3px}
-  .pm-t small{font-size:10px;font-weight:600;opacity:.75}
-  .pm-empty,.pm-hint{color:var(--m2,#999);font-size:13px;text-align:center;margin:0}
-  .pm-info{padding:16px 20px;border-top:1px solid var(--b1,#222);font-size:13px;color:var(--m2,#999);line-height:1.6;min-height:58px}
-  .pm-info b{display:block;color:#fff;font-size:15px;margin-bottom:4px}
-  .pm-info .pl{color:var(--txt,#eee)}
-  .pm-info small{opacity:.7}
-  @media(max-width:640px){.pm-stage{padding:12px}.pm-grid{gap:3px}.pm-t{font-size:10px;border-radius:5px}}
+  /* Final mobile overrides: placed last to win against legacy breakpoint rules. */
+  @media(max-width:900px){nav .nav-links.open{display:flex!important}}
+  @media(max-width:640px){.news-grid{grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}.news-card{min-width:0}}
+  @media(max-width:480px){.wrap{padding-left:16px;padding-right:16px}.news-body{padding:16px}.news-title-text,.news-sub{overflow-wrap:anywhere}}
+  .mobile-nav-toggle:focus-visible,#hamburgerBtn:focus-visible,.nav-links a:focus-visible,{outline:2px solid var(--wm-acc,#fff);outline-offset:3px}
 </style>
 </head>
 <body>
 
 <!-- Hamburger Menu -->
 <div id="hamburgerWrap">
-  <div id="hamburgerBtn" onclick="toggleNav()">&#9776;</div>
+  <button type="button" id="hamburgerBtn" onclick="toggleNav()" aria-label="Open Bytestorm ecosystem menu" aria-controls="byteNav" aria-expanded="false">&#9776;</button>
   <div id="byteNav">
     <a href="https://bytestormtech.vercel.app" target="_blank">
       <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width="20" height="20"><text y='.9em' font-size='90' font-family='sans-serif' fill='white'>B</text></svg>
@@ -928,8 +908,11 @@
   </div>
 </div>
 <script>
-function toggleNav(){const n=document.getElementById('byteNav');n.style.display=n.style.display==='flex'?'none':'flex'}
-document.addEventListener('click',function(e){const w=document.getElementById('hamburgerWrap');if(!w.contains(e.target))document.getElementById('byteNav').style.display='none'});
+function toggleNav(){const n=document.getElementById('byteNav'),b=document.getElementById('hamburgerBtn');const open=n.style.display!=='flex';n.style.display=open?'flex':'none';b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Close Bytestorm ecosystem menu':'Open Bytestorm ecosystem menu')}
+function toggleSectionNav(){const n=document.getElementById('sectionNav'),b=document.getElementById('mobileNavToggle');const open=!n.classList.contains('open');n.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Close section navigation':'Open section navigation')}
+document.addEventListener('click',function(e){const w=document.getElementById('hamburgerWrap');if(!w.contains(e.target)){const n=document.getElementById('byteNav'),b=document.getElementById('hamburgerBtn');n.style.display='none';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Open Bytestorm ecosystem menu')}const nav=document.querySelector('nav');if(nav&&!nav.contains(e.target)){const m=document.getElementById('sectionNav'),t=document.getElementById('mobileNavToggle');m.classList.remove('open');t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Open section navigation')}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){const m=document.getElementById('sectionNav'),t=document.getElementById('mobileNavToggle');if(m&&m.classList.contains('open')){m.classList.remove('open');t.setAttribute('aria-expanded','false');t.focus()}}});
+document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListener('click',function(){const m=document.getElementById('sectionNav'),t=document.getElementById('mobileNavToggle');m.classList.remove('open');t.setAttribute('aria-expanded','false')})});
 </script>
 
 <!-- Apply Modal -->
@@ -1087,15 +1070,17 @@ document.addEventListener('click',function(e){const w=document.getElementById('h
       <span class="nav-logo-box"><img src="https://raw.githubusercontent.com/epicactsuperplayer/Bytestorm-Esports/main/ByteEsportLogo.png" alt="Bytestorm" loading="eager" decoding="sync" onerror="this.onerror=null;this.src='https://raw.githack.com/epicactsuperplayer/Bytestorm-Esports/main/ByteEsportLogo.png';"/></span>
       <span class="nav-brand">Bytestorm Esports</span>
     </a>
-    <ul class="nav-links">
+    <ul class="nav-links" id="sectionNav">
       <li><a href="#games" class="active">Games</a></li>
-      <li><a href="#map">Map</a></li>
       <li><a href="#tournaments">Tournaments</a></li>
       <li><a href="#earnings">Earnings</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#socials">Contact</a></li>
     </ul>
     <div class="nav-actions">
+      <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Open section navigation" aria-controls="sectionNav" aria-expanded="false" onclick="toggleSectionNav()">
+        <span aria-hidden="true">☰</span><span class="mobile-nav-toggle-label">Menu</span>
+      </button>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleByteTheme()" aria-label="Switch site style">
         <span id="themeToggleIcon">❄️</span><span id="themeToggleLabel">Winter Mode</span>
       </button>
@@ -1158,26 +1143,6 @@ document.addEventListener('click',function(e){const w=document.getElementById('h
 </section>
 
 <div class="divider"></div>
-
-<!-- ── PLAYER MAP (simple tile map: countries + USA states + Austria states) ── -->
-<section class="pad" id="map">
-  <div class="wrap">
-    <div class="s-head">
-      <div><div class="map-eye">Where we're from</div><div class="map-title">Player Map</div></div>
-      <div class="wm-tabs" id="pmTabs">
-        <button type="button" class="wm-tab on" data-v="countries">Countries</button>
-        <button type="button" class="wm-tab" data-v="usa">USA</button>
-        <button type="button" class="wm-tab" data-v="austria">Austria</button>
-      </div>
-    </div>
-    <div class="wm-card">
-      <div class="pm-stage" id="pmStage"><p class="pm-empty">Loading…</p></div>
-      <div class="pm-info" id="pmInfo"></div>
-      <div class="wm-legend"><span><i></i>Has players</span><span><i class="d"></i>No player yet</span></div>
-    </div>
-    <div class="wm-sum" id="pmSum"></div>
-  </div>
-</section>
 
 <div class="divider"></div>
 
@@ -2499,127 +2464,6 @@ onValue(gamesRef, function(snap){
 </script>
 
 <script type="module">
-// ── Player Map (tile version — no external libraries, only Firebase) ──
-// Reads Firebase "roster/*", groups players by country (flag / region) and shows
-// clickable tiles: Countries, every USA state, every Austrian state.
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAY49sWaN-DSKV10uyBB3CeOiABLCtFrSI",
-  authDomain: "bytestorm-friebase-server.firebaseapp.com",
-  databaseURL: "https://bytestorm-friebase-server-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "bytestorm-friebase-server",
-  storageBucket: "bytestorm-friebase-server.firebasestorage.app",
-  messagingSenderId: "400056781433",
-  appId: "1:400056781433:web:9803b0711d85de437f62a8",
-  measurementId: "G-TKJ9JKK7ZF"
-};
-const db = getDatabase(getApps().length ? getApps()[0] : initializeApp(firebaseConfig));
-
-// Tile layouts: { column: label } per row
-const US_ROWS = [
-  {0:'AK',10:'ME'}, {9:'VT',10:'NH'},
-  {0:'WA',1:'ID',2:'MT',3:'ND',4:'MN',5:'IL',6:'WI',7:'MI',8:'NY',9:'RI',10:'MA'},
-  {0:'OR',1:'NV',2:'WY',3:'SD',4:'IA',5:'IN',6:'OH',7:'PA',8:'NJ',9:'CT'},
-  {0:'CA',1:'UT',2:'CO',3:'NE',4:'MO',5:'KY',6:'WV',7:'VA',8:'MD',9:'DE'},
-  {1:'AZ',2:'NM',3:'KS',4:'AR',5:'TN',6:'NC',7:'SC',8:'DC'},
-  {3:'OK',4:'LA',5:'MS',6:'AL',7:'GA'}, {0:'HI',3:'TX',8:'FL'}
-];
-const AT_ROWS = [
-  {2:'Upper Austria',3:'Lower Austria',4:'Vienna'},
-  {0:'Vorarlberg',1:'Tyrol',2:'Salzburg',3:'Styria',4:'Burgenland'},
-  {2:'Carinthia'}
-];
-const US_NAMES = {};
-('AK=Alaska;AL=Alabama;AR=Arkansas;AZ=Arizona;CA=California;CO=Colorado;CT=Connecticut;DC=Washington D.C.;DE=Delaware;FL=Florida;GA=Georgia;HI=Hawaii;IA=Iowa;ID=Idaho;IL=Illinois;IN=Indiana;KS=Kansas;KY=Kentucky;LA=Louisiana;MA=Massachusetts;MD=Maryland;ME=Maine;MI=Michigan;MN=Minnesota;MO=Missouri;MS=Mississippi;MT=Montana;NC=North Carolina;ND=North Dakota;NE=Nebraska;NH=New Hampshire;NJ=New Jersey;NM=New Mexico;NV=Nevada;NY=New York;OH=Ohio;OK=Oklahoma;OR=Oregon;PA=Pennsylvania;RI=Rhode Island;SC=South Carolina;SD=South Dakota;TN=Tennessee;TX=Texas;UT=Utah;VA=Virginia;VT=Vermont;WA=Washington;WI=Wisconsin;WV=West Virginia;WY=Wyoming')
-  .split(';').forEach(s => { const [k, v] = s.split('='); US_NAMES[k] = v; });
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let rn = null; try { rn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
-
-let byC = {}, view = 'countries', sel = null, loaded = false;
-
-function countryOf(p) {
-  let code = String(p.flag || '').toLowerCase(), name = '';
-  if (code.length === 2 && rn) { try { name = rn.of(code.toUpperCase()); } catch (e) {} }
-  if (!name && p.region) name = String(p.region).split(/\s[–—-]\s/).pop().trim();
-  if (!name) return null;
-  if (/^(usa|us|united states( of america)?)$/i.test(name)) { name = 'United States'; code = 'us'; }
-  return { key: name.toLowerCase(), name, code: code.length === 2 ? code : '' };
-}
-
-function applyRoster(all) {
-  byC = {};
-  Object.values(all || {}).forEach(group => Object.values(group || {}).forEach(p => {
-    if (!p || !p.name || !p.num || p.num === '—') return;          // skip open slots
-    const c = countryOf(p); if (!c) return;
-    const e = byC[c.key] || (byC[c.key] = { key: c.key, name: c.name, code: c.code, players: [] });
-    if (!e.code && c.code) e.code = c.code;
-    const key = p.num + '|' + p.name;
-    if (e.players.some(x => x.key === key)) return;               // same player in several games
-    e.players.push({ key, name: p.name, num: p.num });
-  }));
-  loaded = true; draw();
-}
-
-function draw() {
-  document.querySelectorAll('#pmTabs .wm-tab').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  let h = '';
-  if (view === 'countries') {
-    const rows = Object.values(byC).sort((a, b) => b.players.length - a.players.length || a.name.localeCompare(b.name));
-    h = rows.length
-      ? '<div class="pm-grid wide">' + rows.map(c =>
-          '<button type="button" class="pm-t c on' + (sel && sel.k === c.key && !sel.s ? ' sel' : '') + '" data-k="' + esc(c.key) + '">' +
-          (c.code ? '<img src="https://flagcdn.com/w40/' + esc(c.code) + '.png" alt="" onerror="this.remove()">' : '') +
-          '<b>' + esc(c.name) + '</b><small>' + c.players.length + ' player' + (c.players.length === 1 ? '' : 's') + '</small></button>').join('') + '</div>'
-      : '<p class="pm-empty">' + (loaded ? 'No players yet.' : 'Loading…') + '</p>';
-  } else {
-    const us = view === 'usa', rows = us ? US_ROWS : AT_ROWS, k = us ? 'united states' : 'austria', has = !!byC[k];
-    h = '<div class="pm-grid" style="grid-template-columns:repeat(' + (us ? 11 : 5) + ',1fr);max-width:' + (us ? 780 : 560) + 'px">';
-    rows.forEach((row, r) => Object.keys(row).forEach(col => {
-      const label = row[col], name = us ? US_NAMES[label] : label;
-      h += '<button type="button" class="pm-t' + (has ? ' on' : '') + (sel && sel.k === k && sel.s === name ? ' sel' : '') +
-           '" style="grid-column:' + (+col + 1) + ';grid-row:' + (r + 1) + '" data-k="' + k + '" data-s="' + esc(name) + '" title="' + esc(name) + '">' + esc(label) + '</button>';
-    }));
-    h += '</div>';
-  }
-  $('pmStage').innerHTML = h;
-  const n = Object.keys(byC).length, total = new Set(Object.values(byC).flatMap(c => c.players.map(p => p.key))).size;
-  $('pmSum').textContent = n ? n + ' countries · ' + total + ' players' : '';
-  info();
-}
-
-function info() {
-  const el = $('pmInfo');
-  if (!sel) { el.innerHTML = '<span class="pm-hint">Click a ' + (view === 'countries' ? 'country' : 'state') + ' to see its players.</span>'; return; }
-  const c = byC[sel.k], cname = c ? c.name : (sel.k === 'austria' ? 'Austria' : 'United States');
-  let h = '<b>' + esc(sel.s ? sel.s + ' · ' + cname : cname) + '</b>';
-  if (!c || !c.players.length) h += '<span>No player yet</span>';
-  else {
-    if (sel.s) h += '<small>Players from ' + esc(cname) + ' (states aren\u2019t tracked per player yet)</small><br>';
-    h += c.players.map(p => '<span class="pl">' + esc(p.name) + '</span> <small>' + esc(p.num) + '</small>').join(' · ');
-  }
-  el.innerHTML = h;
-}
-
-$('pmStage').addEventListener('click', e => {
-  const t = e.target.closest('[data-k]'); if (!t) return;
-  sel = { k: t.dataset.k, s: t.dataset.s || '' };
-  draw();
-});
-$('pmTabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-v]'); if (!b) return;
-  view = b.dataset.v; sel = null; draw();
-});
-
-draw();
-onValue(ref(db, 'roster'), snap => applyRoster(snap.exists() ? snap.val() : {}),
-  err => { console.error('Player map roster error:', err); $('pmStage').innerHTML = '<p class="pm-empty">Could not load players.</p>'; });
-</script>
-
-<script type="module">
 // ── News Manager (Realtime Database, read-only on the public site) ──
 // Renders the News grid from Firebase "news/{id}" records so the Admin panel
 // can add / edit / reorder / remove posts and have the site update instantly.
@@ -2660,9 +2504,9 @@ function buildNewsCard(index, a){
   const tagKey = a.tagKey || 'tagAnnouncement';
   const tagLabel = TAG_FALLBACK[tagKey] || 'Announcement';
   const imgHtml = a.img2
-    ? `<img class="news-img" src="${esc(a.img||'')}" alt="" style="object-fit:cover;object-position:center;width:50%;height:100%"/><img class="news-img" src="${esc(a.img2)}" alt="" style="object-fit:cover;object-position:center;width:50%;height:100%"/>`
-    : `<img class="news-img" src="${esc(a.img||'')}" alt="" style="object-fit:cover;filter:brightness(.85)"/>`;
-  return `<div class="news-card" onclick="openNews(${index})">
+    ? `<img class="news-img" src="${esc(a.img||'')}" alt="" loading="lazy" decoding="async" style="object-fit:cover;object-position:center;width:50%;height:100%"/><img class="news-img" src="${esc(a.img2)}" alt="" loading="lazy" decoding="async" style="object-fit:cover;object-position:center;width:50%;height:100%"/>`
+    : `<img class="news-img" src="${esc(a.img||'')}" alt="" loading="lazy" decoding="async" style="object-fit:cover;filter:brightness(.85)"/>`;
+  return `<div class="news-card" role="button" tabindex="0" aria-label="Open news: ${esc(a.title || 'News article')}" onclick="openNews(${index})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNews(${index})}">
     <div class="news-img-wrap" style="position:relative;${a.img2?'display:flex':''}">
       ${imgHtml}
     </div>
