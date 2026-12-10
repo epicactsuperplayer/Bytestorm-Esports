@@ -44,7 +44,7 @@ function makeHandler({engine=defaultEngine,readTemplate=()=>fs.readFile(path.joi
       }
       // Only localize news on the public HTML route. Other public records retain exact wording.
       const localization=lang==='en'?null:await engine.localizeNews(s.news,lang,{full:true});
-      return send(s.complete?200:503,htmlPage(s,{id:id||null,localization,lang}),'text/html',s.complete&&(!localization||['translated','original','not-configured'].includes(localization.status)));
+      return send(s.complete?200:503,htmlPage(s,{id:id||null,localization,lang}),'text/html',s.complete&&(!localization||['translated','original'].includes(localization.status)));
     }catch(error){console.error('[ARPro Content]',error?.name||'Error');return json(503,{error:'Public content temporarily unavailable'});}
   };
 }
