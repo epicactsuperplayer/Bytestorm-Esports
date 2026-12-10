@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://bytestorm-esports.vercel.app/sitemap.xml
+Sitemap: https://bytestorm-esports.vercel.app/arpro-sitemap.xml
