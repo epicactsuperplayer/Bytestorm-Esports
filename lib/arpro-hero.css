@@ -1,0 +1,29 @@
+/* ARPro Clear Glass 1.6: icon-only hero shortcuts. */
+.arpro-hero-eyebrow {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-bottom:12px;position:relative;}
+#mHero .arpro-hero-eyebrow .m-hero-eye {margin:0;min-width:0;}
+#mHero .m-hero-btns {align-items:center;flex-wrap:wrap;}
+.arpro-hero-social {display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;min-width:0;}
+.arpro-hero-social a {width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;
+  border:1px solid var(--b2);border-radius:14px;background:var(--s2);color:#c7c9d1;
+  text-decoration:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+.arpro-hero-social a svg {width:20px;height:20px;fill:currentColor;pointer-events:none;}
+.arpro-hero-social a:focus-visible {outline:2px solid var(--ar-accent,#9fbde5);outline-offset:3px;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .arpro-hero-social a {
+  background:var(--ag-pill);border-color:var(--ag-edge);color:var(--ag-ink);box-shadow:none;
+  -webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);}
+@media (hover:hover) and (pointer:fine) {
+  .arpro-hero-social a:hover {color:#fff;border-color:var(--ag-glint,var(--b2));background:var(--ag-selected,#252931);}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .arpro-hero-social a:hover {background:var(--ag-selected);border-color:var(--ag-glint);}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .arpro-hero-social a {transition:transform 300ms var(--ag-spring,cubic-bezier(.22,1.14,.36,1));}
+  .arpro-hero-social a:active {transform:scale(.94);transition-duration:95ms;transition-timing-function:ease-out;}
+}
+@media (max-width:700px) {
+  .arpro-hero-eyebrow {gap:6px 10px;}
+  .arpro-hero-social {flex:1 0 100%;gap:8px;justify-content:center;}
+  .arpro-hero-social a {width:48px;height:48px;flex-basis:48px;}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .arpro-hero-social a {background:var(--ag-solid);-webkit-backdrop-filter:none;backdrop-filter:none;}
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/arpro-content.js": {
+      "includeFiles": "beta.html",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/arpro-preview",
+      "destination": "/api/arpro-content?format=page"
+    },
+    {
+      "source": "/content",
+      "destination": "/api/arpro-content?format=html"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/api/arpro-content?format=llms"
+    },
+    {
+      "source": "/arpro-sitemap.xml",
+      "destination": "/api/arpro-content?format=sitemap"
+    }
+  ]
+}

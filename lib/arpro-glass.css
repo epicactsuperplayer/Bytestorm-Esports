@@ -1,0 +1,283 @@
+/* BytestormARPro Clear Glass | 1.1 beta
+   Transparent, single-tint glass. No painted white gradients or opacity fades.
+   CSS backdrop blur is limited to floating surfaces. Content panels stay readable.
+   ?glass=off restores classic ARPro; ?interface=rodss retains wide-screen RODSS. */
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) {
+  --ag-ink:#f3f5f8; --ag-muted:#b8c2ce;
+  --ag-solid:#202329; --ag-menu-solid:#1b1e24;
+  --ag-bg:#0a0c10; --ag-chrome:var(--ag-solid); --ag-menu:var(--ag-menu-solid);
+  --ag-filter:none; --ag-edge:rgba(157,177,200,.25); --ag-glint:rgba(157,177,200,.40);
+  --ag-lowlight:transparent; --ag-pill:#252c36; --ag-selected:#36455a;
+  --ag-primary:#304663; --ag-card:#141920; --ag-hero:#141a23;
+  --ag-shadow:0 10px 28px rgba(0,0,0,.32);
+  --ag-spring:cubic-bezier(.22,1.14,.36,1); --ag-settle:cubic-bezier(.18,.85,.25,1);
+}
+html[data-arpro-wide="on"][data-theme="winter"]:not([data-arpro-glass="off"]) {
+  --ag-ink:#effaff; --ag-muted:#c3dcec;
+  --ag-solid:#163148; --ag-menu-solid:#142b40; --ag-bg:#091722;
+  --ag-edge:rgba(113,169,204,.33); --ag-glint:rgba(113,169,204,.52);
+  --ag-pill:#1d3b52; --ag-selected:#28516a; --ag-primary:#235b78;
+  --ag-card:#14283b; --ag-hero:#152b3c;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) {
+    --ag-chrome:rgba(16,21,29,.57); --ag-menu:rgba(20,25,34,.79);
+    --ag-pill:rgba(80,105,135,.20); --ag-selected:rgba(100,136,180,.32);
+    --ag-primary:rgba(65,111,169,.39); --ag-filter:blur(22px) saturate(145%);
+  }
+  html[data-arpro-wide="on"][data-theme="winter"]:not([data-arpro-glass="off"]) {
+    --ag-chrome:rgba(13,34,49,.62); --ag-menu:rgba(14,37,54,.82);
+    --ag-pill:rgba(55,126,171,.21); --ag-selected:rgba(62,145,192,.35);
+    --ag-primary:rgba(46,125,179,.43);
+  }
+}
+/* Menus and interactive glass controls. Selectors stay scoped to ARPro. */
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(#byteNav,.lang-dd-menu) {
+  background:var(--ag-menu);
+  border:1px solid var(--ag-edge);border-radius:20px;box-shadow:var(--ag-shadow);
+  -webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(#hamburgerBtn,.theme-toggle-btn,.lang-dd-btn,.m-hero-btn:not(.primary),.th-filter-btn,.th-sort-btn) {
+  background:var(--ag-pill);border:1px solid var(--ag-edge);border-radius:999px;
+  box-shadow:0 2px 6px #0002;color:var(--ag-ink);
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.nav-cta,.m-hero-btn.primary) {
+  background:var(--ag-primary)!important;color:var(--ag-ink)!important;text-decoration:none;
+  border:1px solid var(--ag-glint);border-radius:999px;
+  box-shadow:0 3px 12px #0003;
+}
+html[data-arpro-wide="on"][data-theme="winter"]:not([data-arpro-glass="off"]) :is(.nav-cta,.m-hero-btn.primary) {
+  background:var(--ag-primary)!important;color:var(--ag-ink)!important;
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .nav-cta svg {stroke:currentColor;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.lang-dd-opt.active,.th-filter-btn.active,.th-sort-btn.active) {
+  background:var(--ag-selected);color:var(--ag-ink);box-shadow:inset 0 0 0 1px var(--ag-edge);
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(#byteNav a,.lang-dd-opt) {color:var(--ag-ink);}
+@media (hover:hover) and (pointer:fine) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(#hamburgerBtn,.theme-toggle-btn,.lang-dd-btn,.m-hero-btn:not(.primary),.th-filter-btn,.th-sort-btn):hover {
+    background:var(--ag-selected);border-color:var(--ag-glint);color:var(--ag-ink);
+  }
+}
+/* Slightly brighter secondary labels, including on the mobile hero. */
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-hero-eye,.s-eye) {color:var(--ag-muted);}
+/* Keep dense content opaque: reflection without expensive per-card blur. */
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.game-card,.news-card,.th-card,.rk-card,.earn-card,.earn-total-card,.roster-panel,.rp-card,.cs-card,.lm-card) {
+  background:var(--ag-card);border-color:var(--ag-edge);
+  box-shadow:0 5px 16px #0002;
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #mHero {
+  background:var(--ag-hero);border-color:var(--ag-edge);
+  box-shadow:0 16px 38px #0003;
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .modal {
+  background:var(--ag-menu-solid);border-color:var(--ag-edge);box-shadow:var(--ag-shadow);
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .news-modal {border-color:var(--ag-edge);box-shadow:var(--ag-shadow);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.news-close,.m-x) {
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:var(--ag-menu-solid);color:var(--ag-ink);
+  border:1px solid var(--ag-edge);box-shadow:none;
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(a,button,input,textarea,select):focus-visible {
+  outline:2px solid #d5e6ff;outline-offset:3px;
+}
+@media (min-width:701px) {
+  /* Important: filtering nav itself would trap its fixed desktop sidebar.
+     A noninteractive pseudo-element paints glass without creating a containing
+     block for the existing navigation or dropdowns. */
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) body > nav {
+    background:transparent;border-color:transparent;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) body > nav::before {
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    border-radius:inherit;border:1px solid var(--ag-edge);
+    background:var(--ag-chrome);box-shadow:var(--ag-shadow);
+    -webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #sectionNav a {
+    border-radius:999px;color:var(--ag-muted);transition:none;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #sectionNav a.active {
+    background:var(--ag-selected);color:var(--ag-ink);
+    box-shadow:inset 0 0 0 1px var(--ag-edge),0 3px 12px #0002;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #sectionNav a:hover {background:var(--ag-pill);color:var(--ag-ink);}
+}
+@media (min-width:1100px) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #sectionNav {
+    background:var(--ag-chrome);border-color:var(--ag-edge);box-shadow:var(--ag-shadow);
+    -webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);
+  }
+}
+@media (max-width:700px) {
+  /* Retain the original mobile navigation geometry and touch targets. */
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) body {padding-bottom:calc(94px + env(safe-area-inset-bottom,0px));}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) body > nav {
+    background:var(--ag-chrome);border-bottom-color:var(--ag-edge);
+    -webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-tabbar {
+    left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:5px;
+    border:1px solid var(--ag-edge);border-radius:20px;gap:2px;
+    background:var(--ag-chrome);box-shadow:var(--ag-shadow);
+    -webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-tab {min-width:0;border-radius:12px;color:var(--ag-muted);}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-tab.active {
+    color:var(--ag-ink);background:var(--ag-selected);
+    box-shadow:inset 0 0 0 1px var(--ag-edge);
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-tab.active::before {content:none;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .byts-mascot {bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+}
+/* Reduced transparency is honored where exposed; unsupported browsers get solid glass.
+   No continuous animation, pointer tracking or GPU-intensive refraction shaders. */
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) {
+    --ag-chrome:var(--ag-solid);--ag-menu:var(--ag-menu-solid);--ag-filter:none;
+  }
+  html[data-arpro-wide="on"][data-theme="winter"]:not([data-arpro-glass="off"]) {
+    --ag-chrome:var(--ag-solid);--ag-menu:var(--ag-menu-solid);--ag-filter:none;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay,.news-overlay) {
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.9);
+  }
+}
+
+/* Clear glass cleanup. Remove the underlying ARPro and Winter glow treatments,
+   not the actual game artwork, logo or meaningful status colors. */
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) body, html[data-arpro-wide="on"][data-theme="winter"]:not([data-arpro-glass="off"]) body {background:var(--ag-bg);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) body::before,html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #mHero::before {content:none;animation:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-hero-title,.m-hero-eye,.m-hero-btns,.s-title,.th-title,.nav-brand,.foot-contact h2,.m-title,.cs-title) {text-shadow:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-hero-mark {opacity:.13;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.btn-w,.btn-send,.m-tiktok) {
+  background:var(--ag-primary)!important;color:var(--ag-ink)!important;
+  border:1px solid var(--ag-glint);border-radius:999px;box-shadow:none;
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.btn-send,.nav-cta) svg {stroke:currentColor!important;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.nav-cta,.btn-w,.btn-send,.m-tiktok):hover {opacity:1;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.seg-btn,.game-check-item,.th-filter-btn,.th-sort-btn) {background:var(--ag-pill);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.seg-btn,.game-check-item,.th-filter-btn,.th-sort-btn).active {
+  background:var(--ag-selected);color:var(--ag-ink)!important;border-color:var(--ag-glint);
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay,.news-overlay,.jersey-lb) {
+  background:rgba(0,0,0,.60);-webkit-backdrop-filter:var(--ag-filter);backdrop-filter:var(--ag-filter);
+}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.modal,.news-modal) {background:var(--ag-menu-solid);border-color:var(--ag-edge);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .gc-img-wrap::after {content:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .gc-overlay,html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .game-card:hover .gc-overlay {background:rgba(0,0,0,.12);opacity:1;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .gc-label {background:rgba(6,10,16,.82);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .gc-sub {color:var(--ag-muted);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .gc-hover-pill {opacity:1;background:rgba(8,13,20,.78);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .jersey-item span {background:rgba(6,10,16,.82);}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .rp-card:hover .rp-flag-big {opacity:.12;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .rp-card:hover .rp-flags-dual {opacity:.13;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-hero-btn,.game-card,.news-card,.jersey-item,.soc-tile):hover {filter:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .game-card:hover .gc-img {filter:brightness(.83);}
+/* No opacity transitions. Visibility may change discretely for closed menus;
+   text remains fully visible while anything moves. */
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.nav-cta,.btn-w,.btn-send,.m-tiktok,.theme-toggle-btn,.lang-dd-btn,.lang-dd-btn svg,.lang-dd-opt,
+  .m-hero-btn,.m-tab,.m-tab svg,#sectionNav a,#byteNav a,#hamburgerBtn,
+  .th-filter-btn,.th-sort-btn,.th-sort-btn svg,.seg-btn,.game-check-item,
+  .game-card,.news-card,.jersey-item,.soc-tile,.gc-img,.news-img,.gc-overlay,.gc-hover-pill,
+  .rp-card,.rp-flag-big,.rp-flags-dual,.rp-close,.th-card,.earn-card,.rk-card,
+  .foot-social-row a,.foot-bottom-social a,.foot-col a,.nav-links a,.m-dot,
+  .m-x,.news-close,.fg input,.fg select,.fg textarea) {transition:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-hero-eye,.m-hero-title,.m-hero-btns,.roster-panel,.modal,.news-modal) {animation:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .lang-dd-menu {opacity:1;visibility:hidden;transform:translateY(-9px) scale(.96);transform-origin:top right;pointer-events:none;transition:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"])[dir="rtl"] .lang-dd-menu {transform-origin:top left;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .lang-dd.open .lang-dd-menu {opacity:1;visibility:visible;transform:none;pointer-events:auto;}
+html.m-js[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-reveal,
+html.m-js[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-reveal.in {opacity:1;transform:none;transition:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.lm-dot,.th-upcoming-dot,.th-live-dot) {animation:none;}
+html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .snow-flake {animation-name:ag-snow;opacity:.85;text-shadow:none;}
+@keyframes ag-snow {from{transform:translateY(0) translateX(0) rotate(0deg)}to{transform:translateY(112vh) translateX(var(--snow-drift,60px)) rotate(var(--snow-spin,320deg))}}
+/* Motion has no alpha keyframes. Small overshoots imitate spring settling. */
+@keyframes ag-sheet-in {from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes ag-dialog-in {from{transform:translate3d(0,22px,0) scale(.94)}to{transform:none}}
+@keyframes ag-menu-in {from{transform:translate3d(0,-10px,0) scale(.96)}to{transform:none}}
+@keyframes ag-roster-in {from{transform:translate3d(0,-10px,0)}to{transform:none}}
+@keyframes ag-hero-in {from{transform:translate3d(0,14px,0)}to{transform:none}}
+@keyframes ag-photo-in {from{transform:scale(.88)}to{transform:none}}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.nav-cta,.btn-w,.btn-send,.m-tiktok,.theme-toggle-btn,.lang-dd-btn,.lang-dd-btn svg,
+    .lang-dd-opt,.m-hero-btn,.m-tab,.m-tab svg,#sectionNav a,#byteNav a,#hamburgerBtn,
+    .th-filter-btn,.th-sort-btn,.th-sort-btn svg,.seg-btn,.game-check-item,.m-x,.news-close,
+    .rp-close,.foot-social-row a,.foot-bottom-social a) {
+    transition:transform 300ms var(--ag-spring);-webkit-tap-highlight-color:transparent;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.nav-cta,.btn-w,.btn-send,.m-tiktok,.theme-toggle-btn,.lang-dd-btn,.lang-dd-opt,
+    .m-hero-btn,.m-tab,#sectionNav a,#byteNav a,#hamburgerBtn,.th-filter-btn,.th-sort-btn,
+    .seg-btn,.game-check-item,.m-x,.news-close,.rp-close,
+    .foot-social-row a,.foot-bottom-social a,.game-card,.news-card,.jersey-item,.soc-tile):active {
+    transform:scale(.96);transition-duration:95ms;transition-timing-function:ease-out;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.game-card,.news-card,.jersey-item,.soc-tile,.gc-img,.news-img) {transition:transform 340ms var(--ag-settle);}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .lang-dd-menu {transition:transform 320ms var(--ag-spring),visibility 0s linear 320ms;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .lang-dd.open .lang-dd-menu {transition:transform 320ms var(--ag-spring),visibility 0s;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #byteNav {animation:ag-menu-in 320ms var(--ag-spring) both;transform-origin:top left;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"])[dir="rtl"] #byteNav {transform-origin:top right;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .roster-panel.open {animation:ag-roster-in 320ms var(--ag-spring) both;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-hero-eye,.m-hero-title,.m-hero-btns) {animation:ag-hero-in 440ms var(--ag-settle) both;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-overlay.open > .modal,html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .news-overlay.open > .news-modal {animation:ag-dialog-in 400ms var(--ag-spring) both;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .jersey-lb.open img {animation:ag-photo-in 400ms var(--ag-spring) both;}
+  @media (max-width:700px) {
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .m-overlay.open > .modal,html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .news-overlay.open > .news-modal {animation:ag-sheet-in 440ms var(--ag-settle) both;}
+  }
+  @media (hover:hover) and (pointer:fine) {
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.game-card,.news-card,.jersey-item,.soc-tile):hover:not(:active) {transform:translateY(-3px);}
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.nav-cta,.m-hero-btn,.btn-send,.btn-w):hover:not(:active) {transform:translateY(-1px);}
+  }
+  /* Newer browsers support discrete display transitions, so dismissals slide
+     or shrink instead of vanishing. Older Safari still gets opening motion. */
+  @supports (transition-behavior:allow-discrete) {
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay,.news-overlay) {transition:display 400ms allow-discrete;pointer-events:none;}
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay,.news-overlay).open {pointer-events:auto;}
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay > .modal,.news-overlay > .news-modal) {
+      animation:none;transform:translate3d(0,22px,0) scale(.94);transition:transform 400ms var(--ag-spring);
+    }
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay.open > .modal,.news-overlay.open > .news-modal) {animation:none;transform:none;}
+    @starting-style {
+      html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay.open > .modal,.news-overlay.open > .news-modal) {transform:translate3d(0,22px,0) scale(.94);}
+    }
+    @media (max-width:700px) {
+      html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay,.news-overlay) {transition:display 440ms allow-discrete;}
+      html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay > .modal,.news-overlay > .news-modal) {transform:translate3d(0,100%,0);transition:transform 440ms var(--ag-settle);}
+      html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay.open > .modal,.news-overlay.open > .news-modal) {transform:none;}
+      @starting-style {
+        html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay.open > .modal,.news-overlay.open > .news-modal) {transform:translate3d(0,100%,0);}
+      }
+    }
+  }
+}
+/* One moving selection lens in the floating phone dock; no opacity change.
+   The original active-tab style remains if the optional geometry adapter fails. */
+@media (max-width:700px) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #mTabbar[data-ag-lens="on"]::before {
+    content:'';position:absolute;top:0;left:0;width:var(--ag-lens-width,48px);height:var(--ag-lens-h,52px);
+    border-radius:12px;background:var(--ag-selected);box-shadow:inset 0 0 0 1px var(--ag-edge);
+    /* Real layout width, fixed corner radius, translation only: never stretch into an oval. */
+    transform:translate3d(var(--ag-lens-x,0px),var(--ag-lens-y,0px),0);
+    pointer-events:none;z-index:0;
+  }
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #mTabbar[data-ag-lens="on"] .m-tab {z-index:1;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #mTabbar[data-ag-lens="on"] .m-tab.active {background:transparent;box-shadow:none;}
+  @media (prefers-reduced-motion:no-preference) {
+    html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) #mTabbar[data-ag-lens="on"][data-ag-lens-ready="yes"]::before {transition:transform 380ms var(--ag-spring);}
+  }
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) {--ag-pill:#252c36;--ag-selected:#36455a;--ag-primary:#304663;}
+  html[data-arpro-wide="on"][data-theme="winter"]:not([data-arpro-glass="off"]) {--ag-pill:#1d3b52;--ag-selected:#28516a;--ag-primary:#235b78;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) :is(.m-overlay,.news-overlay,.jersey-lb) {background:#0b0e13;-webkit-backdrop-filter:none;backdrop-filter:none;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) {scroll-behavior:auto!important;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) *,html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) *::before,html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) *::after {transition:none!important;animation:none!important;}
+  html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .snow-flake {display:none!important;}
+}
+
+/* ARPro 1.2: avoid native smooth-scroll competition during frame-by-frame motion. */
+html[data-arpro-scrolling] {scroll-behavior:auto!important;scroll-snap-type:none!important;overflow-anchor:none;}
