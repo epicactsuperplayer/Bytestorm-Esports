@@ -13,6 +13,9 @@
 </script>
 <!-- END ARPRO BETA INIT -->
   <script>
+    // Set to true and redeploy to reopen player and staff applications.
+    const APPLICATIONS_OPEN = false;
+
     // Apply saved theme choice before first paint to avoid a flash of the wrong style.
     try {
       var savedTheme = localStorage.getItem('byts-theme');
@@ -1510,6 +1513,49 @@ html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .arpro-hero-social a {
 }
 </style>
 
+<style id="application-status-css">
+  #applicationTrigger {border:1px solid transparent;font-family:inherit;line-height:1.2;text-align:center;text-wrap:balance;}
+  #applicationTrigger svg {flex:none;stroke:currentColor;}
+  #applicationTrigger .apply-icon {display:none;}
+  #applicationTrigger.is-open .apply-icon {display:block;}
+  #applicationTrigger.is-open .lock-icon {display:none;}
+  .rp-status.paused {color:#f5c46e;}
+  .rp-status.paused::before {background:currentColor;flex:none;}
+  body:has(#applicationNotice[open]) {overflow:hidden;}
+  #applicationNotice {
+    position:fixed;inset:0;margin:auto;width:min(456px,calc(100% - 32px));max-width:none;
+    max-height:calc(100dvh - 32px);padding:clamp(24px,5vw,36px);
+    border-radius:22px;text-align:center;color:var(--txt);overflow-wrap:anywhere;
+  }
+  @media(prefers-reduced-motion:reduce) {#applicationNotice {animation:none;}}
+  #applicationNotice::backdrop {background:rgba(3,5,9,.78);backdrop-filter:blur(8px);}
+  #applicationNotice svg {
+    display:block;width:52px;height:52px;padding:13px;margin:0 auto 18px;
+    color:#f5c46e;background:#f5c46e14;border:1px solid #f5c46e40;border-radius:50%;
+  }
+  html[data-theme="winter"] #applicationNotice svg {color:#92dcff;background:#72ceff14;border-color:#72ceff40;}
+  #applicationNotice h2 {font-size:clamp(22px,4vw,27px);line-height:1.18;color:#fff;text-wrap:balance;}
+  #applicationNotice p {margin:12px auto 24px;font-size:15px;line-height:1.6;color:var(--ag-muted,#c7c9d1);text-wrap:pretty;}
+  #applicationNotice button {font-family:inherit;font-size:14px;letter-spacing:normal;text-transform:none;min-height:44px;min-width:132px;border-radius:999px;}
+  @media(max-width:700px) {
+    #applicationTrigger:not(.is-open) {padding:5px 12px;font-size:12px;gap:6px;min-height:42px;}
+    .nav-in:has(#applicationTrigger:not(.is-open)) {justify-content:flex-end;direction:ltr;}
+    .nav-in:has(#applicationTrigger:not(.is-open)) .nav-actions {flex-shrink:1;}
+    .nav-in:has(#applicationTrigger:not(.is-open)) :is(.nav-brand,#themeToggleLabel) {display:none;}
+    .nav-in:has(#applicationTrigger:not(.is-open)) :is(.theme-toggle-btn,.lang-dd) {flex-shrink:0;}
+    html[dir="rtl"] .nav-in:has(#applicationTrigger:not(.is-open)) :is(.lang-dd-menu,#applicationTrigger) {direction:rtl;}
+  }
+  @media(max-width:420px) {
+    #applicationTrigger:not(.is-open) {padding-inline:9px;overflow-wrap:anywhere;}
+    .nav-actions:has(#applicationTrigger:not(.is-open)) .lang-dd-btn img {display:none;}
+  }
+  @media(max-width:365px) {
+    .nav-in:has(#applicationTrigger:not(.is-open)) {padding:0 7px 0 96px;}
+    .nav-actions:has(#applicationTrigger:not(.is-open)) {gap:4px;}
+    #applicationTrigger:not(.is-open) {padding-inline:6px;}
+    #applicationTrigger:not(.is-open) svg {display:none;}
+  }
+</style>
 </head>
 <body>
 
@@ -1543,7 +1589,15 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){const m=doc
 document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListener('click',function(){const m=document.getElementById('sectionNav'),t=document.getElementById('mobileNavToggle');m.classList.remove('open');t&&t.setAttribute('aria-expanded','false')})});
 </script>
 
-<!-- Apply Modal -->
+<!-- The closed notice is usable without loading the application form. -->
+<dialog id="applicationNotice" class="modal" aria-labelledby="applicationStatus" aria-describedby="applicationReason" closedby="any">
+  <svg class="lock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>
+  <h2 id="applicationStatus" data-i18n="applicationsClosed">Applications closed</h2>
+  <p id="applicationReason" data-i18n="applicationReason">Player and staff applications are on hold while we revise our rules, clarify team roles, and update our personnel management procedures.</p>
+  <button type="button" class="btn-w" data-i18n="dismissNotice" onclick="closeModal()" autofocus>Close</button>
+</dialog>
+
+<template id="applicationTemplate">
 <div class="m-overlay" id="applyModal" onclick="overlayClose(event)">
   <div class="modal">
     <button class="m-x" onclick="closeModal()">&#215;</button>
@@ -1638,6 +1692,8 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
     </div>
   </div>
 </div>
+
+</template>
 
 <div class="m-overlay" id="sponsorModal" onclick="overlaySponsorClose(event)">
   <div class="modal">
@@ -1734,10 +1790,11 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
           <div class="lang-dd-opt" data-lang="pl" onclick="changeLang('pl')"><img src="https://flagcdn.com/w40/pl.png" alt="Polish"/>Polski<span class="lang-code">PL</span></div>
         </div>
       </div>
-      <a href="#" onclick="openModal();return false;" class="nav-cta">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        Apply
-      </a>
+      <button type="button" id="applicationTrigger" class="nav-cta" onclick="openModal()" aria-haspopup="dialog" aria-controls="applicationNotice">
+        <svg class="lock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>
+        <svg class="apply-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span id="applicationLabel" data-i18n="applicationsClosed">Applications closed</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -1978,7 +2035,7 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
 
       <div class="winter-footer-note">
         <p id="winterFoot1">Bytestorm isn't just a roster... it's a squad that stays up through the coldest nights and still shows up to win. ❄️</p>
-        <p id="winterFoot2">Ready to join us? Hit Apply and bring your warmest gloves. ⛄🧤</p>
+        <p id="winterFoot2" data-i18n="applicationsClosed">Applications closed</p>
       </div>
 
       <div class="foot-cols">
@@ -2217,12 +2274,29 @@ function lazyLoadGameCards(){
 window.lazyLoadGameCards = lazyLoadGameCards;
 lazyLoadGameCards();
 
-// ── Modal ──
+// Only mount the form, including its inputs and send buttons, when applications are open.
+const applicationTemplate = document.getElementById('applicationTemplate');
+const applicationNotice = document.getElementById('applicationNotice');
+const applicationTrigger = document.getElementById('applicationTrigger');
+const applicationLabel = document.getElementById('applicationLabel');
+if (APPLICATIONS_OPEN) {
+  applicationTemplate.replaceWith(applicationTemplate.content);
+  applicationNotice.remove();
+  applicationTrigger.classList.add('is-open');
+  applicationTrigger.setAttribute('aria-controls', 'applyModal');
+  applicationLabel.dataset.i18n = 'applyBtn';
+  applicationLabel.textContent = 'Apply';
+  document.getElementById('winterFoot2').removeAttribute('data-i18n');
+} else {
+  applicationTemplate.remove();
+}
+
 var appType='gamer';
 var selectedGames=[];
 var hasDiscordVal=null;
 
 function openModal(){
+  if(!APPLICATIONS_OPEN){ applicationNotice.showModal(); return; }
   document.getElementById('applyModal').classList.add('open');
   document.body.style.overflow='hidden';
   document.getElementById('applyForm').style.display='block';
@@ -2230,6 +2304,7 @@ function openModal(){
   resetApplyForm();
 }
 function closeModal(){
+  if(!APPLICATIONS_OPEN){ applicationNotice.close(); return; }
   document.getElementById('applyModal').classList.remove('open');
   document.body.style.overflow='';
 }
@@ -2329,6 +2404,7 @@ function checkNumLive(){
 
 // ── Apply ──
 function buildAppData(){
+  if(!APPLICATIONS_OPEN) return null;
   var name=document.getElementById('f-name').value.trim();
   var gtag=document.getElementById('f-gtag').value.trim();
   var region=document.getElementById('f-region').value;
@@ -2380,16 +2456,19 @@ var WEB3FORMS_KEY = '4e926dac-74da-4c05-ab33-f08f32b6280f';
 var APPLY_EMAIL   = 'bytestorm.corp@gmail.com';
 
 function showApplySuccess(){
+  if(!APPLICATIONS_OPEN) return;
   document.getElementById('applyForm').style.display='none';
   document.getElementById('applySuccess').style.display='flex';
 }
 
 function sendAppFallbackMail(data){
+  if(!APPLICATIONS_OPEN) return;
   window.location.href='mailto:'+APPLY_EMAIL+'?subject='+encodeURIComponent(data.subject)+'&body='+encodeURIComponent(data.body);
   showApplySuccess();
 }
 
 function sendApp(){
+  if(!APPLICATIONS_OPEN) return;
   var data=buildAppData();
   if(!data) return;
 
@@ -2399,7 +2478,7 @@ function sendApp(){
     return;
   }
 
-  var btn=document.querySelector('.m-submit');
+  var btn=document.querySelector('#applyForm .m-submit');
   var oldText=btn ? btn.textContent : '';
   if(btn){ btn.disabled=true; btn.textContent='…'; }
   var restore=function(){ if(btn){ btn.disabled=false; btn.textContent=oldText; } };
@@ -2501,6 +2580,7 @@ function sendSponsor(){
 }
 
 function sendAppTikTok(){
+  if(!APPLICATIONS_OPEN) return;
   var data=buildAppData();
   if(!data) return;
   var activeLang = document.documentElement.getAttribute('lang') || 'en';
@@ -2609,6 +2689,24 @@ var langMeta={
   it:{flag:'it',code:'IT'},de:{flag:'de',code:'DE'},nl:{flag:'nl',code:'NL'},ja:{flag:'jp',code:'JA'},
   hu:{flag:'hu',code:'HU'},fr:{flag:'fr',code:'FR'},es:{flag:'es',code:'ES'},pt:{flag:'pt',code:'PT'},'pt-br':{flag:'br',code:'BR'},tr:{flag:'tr',code:'TR'},pl:{flag:'pl',code:'PL'}
 };
+var applicationText = {
+  "en": {applicationsClosed:"Applications closed", applicationReason:"Player and staff applications are on hold while we revise our rules, clarify team roles, and update our personnel management procedures.", dismissNotice:"Close"},
+  "de": {applicationsClosed:"Bewerbungen pausiert", applicationReason:"Wir nehmen vorübergehend keine Bewerbungen von Spielern und Mitarbeitern an. Wir überarbeiten unsere Regeln, die Rollen im Team und die Abläufe im Personalmanagement.", dismissNotice:"Schließen"},
+  "de-at": {applicationsClosed:"Bewerbungen pausiert", applicationReason:"Mia nehmen grad kane Bewerbungen von Spielern und Mitarbeitern an. Mia überarbeiten unsre Regeln, die Rollen im Team und die Abläufe im Personalmanagement.", dismissNotice:"Schließen"},
+  "nl": {applicationsClosed:"Aanmeldingen gesloten", applicationReason:"We nemen tijdelijk geen aanmeldingen van spelers en stafleden aan. We herzien onze regels, verduidelijken de rollen in het team en passen ons personeelsbeleid aan.", dismissNotice:"Sluiten"},
+  "it": {applicationsClosed:"Candidature chiuse", applicationReason:"Le candidature per giocatori e staff sono temporaneamente sospese mentre aggiorniamo il regolamento, i ruoli nella squadra e le procedure di gestione del personale.", dismissNotice:"Chiudi"},
+  "fr": {applicationsClosed:"Candidatures fermées", applicationReason:"Nous suspendons temporairement les candidatures des joueurs et du staff pour revoir nos règles, les rôles dans l’équipe et nos procédures de gestion du personnel.", dismissNotice:"Fermer"},
+  "es": {applicationsClosed:"Solicitudes cerradas", applicationReason:"Hemos pausado las solicitudes de jugadores y personal mientras revisamos las reglas, las funciones del equipo y los procesos de gestión del personal.", dismissNotice:"Cerrar"},
+  "pt": {applicationsClosed:"Candidaturas encerradas", applicationReason:"Suspendemos temporariamente as candidaturas de jogadores e membros da equipa técnica enquanto revemos as regras, as funções na equipa e os processos de gestão de pessoal.", dismissNotice:"Fechar"},
+  "pt-br": {applicationsClosed:"Inscrições encerradas", applicationReason:"Pausamos as inscrições de jogadores e membros da equipe enquanto revisamos as regras, as funções no time e os processos de gestão de pessoas.", dismissNotice:"Fechar"},
+  "ar": {applicationsClosed:"التقديم مغلق", applicationReason:"أوقفنا مؤقتًا استقبال طلبات اللاعبين وأعضاء الطاقم لمراجعة قواعدنا وتوضيح أدوار الفريق وتحديث إجراءات إدارة الأفراد.", dismissNotice:"إغلاق"},
+  "ar-sy": {applicationsClosed:"التقديم مسكّر", applicationReason:"وقّفنا مؤقتاً استقبال طلبات اللاعبين والطاقم لحتى نراجع القوانين ونوضّح الأدوار بالفريق ونحدّث طريقة إدارة الأفراد.", dismissNotice:"إغلاق"},
+  "tr": {applicationsClosed:"Başvurular kapalı", applicationReason:"Kurallarımızı, takım içindeki görevleri ve personel yönetimi süreçlerimizi gözden geçirirken oyuncu ve ekip başvurularına geçici olarak ara verdik.", dismissNotice:"Kapat"},
+  "ja": {applicationsClosed:"応募受付休止中", applicationReason:"ルール、チーム内の役割、人事管理の見直しに伴い、選手とスタッフの応募受付を一時休止しています。", dismissNotice:"閉じる"},
+  "hu": {applicationsClosed:"Jelentkezés szünetel", applicationReason:"Átmenetileg nem fogadunk játékos- és stábjelentkezéseket, amíg átdolgozzuk a szabályainkat, a csapaton belüli szerepköröket és a személyzeti eljárásainkat.", dismissNotice:"Bezárás"},
+  "pl": {applicationsClosed:"Nabór wstrzymany", applicationReason:"Tymczasowo wstrzymujemy nabór graczy i członków sztabu. Aktualizujemy regulamin, precyzujemy role w drużynie i zmieniamy zasady zarządzania personelem.", dismissNotice:"Zamknij"},
+};
+Object.keys(applicationText).forEach(function(lang){ Object.assign(translations[lang], applicationText[lang]); });
 var extraTr={
   en:{lblEmail:'Email *',phEmail:'you@example.com',numTaken:'Number #{n} is already taken — please pick another.',numFree:'Number #{n} is available ✓',numInvalid:'Enter a whole number from 1 to 999.',emailInvalid:'Please enter a valid email address.'},
   de:{lblEmail:'E-Mail *',phEmail:'du@beispiel.de',numTaken:'Nummer #{n} ist bereits vergeben — bitte wähle eine andere.',numFree:'Nummer #{n} ist frei ✓',numInvalid:'Gib eine ganze Zahl von 1 bis 999 ein.',emailInvalid:'Bitte gib eine gültige E-Mail-Adresse ein.'},
@@ -2652,19 +2750,7 @@ function changeLang(lang){
     else if(a.href.includes('#tournaments'))a.textContent=t.navTournaments;
     else if(a.href.includes('#news'))a.textContent=t.navNews;
     else if(a.href.includes('#socials'))a.textContent=t.navSocials;
-    else if(a.classList.contains('nav-cta'))a.textContent=t.applyBtn;
   });
-  // The Apply button lives in .nav-actions (not .nav-links), so translate it here.
-  // Only its text node is changed so the icon <svg> stays intact.
-  (function(){
-    var cta=document.querySelector('.nav-cta');
-    if(!cta) return;
-    var done=false;
-    Array.prototype.forEach.call(cta.childNodes,function(n){
-      if(n.nodeType===3 && n.textContent.trim().length){ n.textContent=' '+t.applyBtn+' '; done=true; }
-    });
-    if(!done) cta.appendChild(document.createTextNode(' '+t.applyBtn+' '));
-  })();
   // Earnings' heading (.earn-eye/.earn-title) is excluded from this
   // positional lookup and stays static English — it isn't part of the
   // 11-language translation set, so indices below still line up with
@@ -3033,7 +3119,9 @@ function buildPlayerCard(p){
   } else if(p.status === 'trial'){
     statusHtml = `<br/><span class="rp-status">Trial</span>`;
   } else if(isOpenSlot){
-    statusHtml = `<br/><span class="rp-status">Recruiting</span>`;
+    statusHtml = APPLICATIONS_OPEN
+      ? '<br/><span class="rp-status">Recruiting</span>'
+      : `<br/><span class="rp-status paused" data-i18n="applicationsClosed">${esc(trX('applicationsClosed','Applications closed'))}</span>`;
   }
 
   let metaHtml;
@@ -3422,11 +3510,13 @@ function watchNums(key){
   });
 }
 
-watchNums('staff');
-watchNums('academy');
-onValue(ref(db, 'games'), function(snap){
-  if(snap.exists()) Object.keys(snap.val()).forEach(watchNums);
-}, function(err){ console.error('Games listener error (numbers):', err); });
+if (APPLICATIONS_OPEN) {
+  watchNums('staff');
+  watchNums('academy');
+  onValue(ref(db, 'games'), function(snap){
+    if(snap.exists()) Object.keys(snap.val()).forEach(watchNums);
+  }, function(err){ console.error('Games listener error (numbers):', err); });
+}
 </script>
 
 <script>
@@ -3535,25 +3625,23 @@ onValue(ref(db, 'games'), function(snap){
     var contactHeading = document.querySelector('.foot-contact h2');
     if(contactHeading) contactHeading.textContent = t.contactHeading;
 
-    setLinkText(document.querySelector('.nav-cta'), t.applyBtn);
-    var modalTitle = document.querySelector('.m-title');
-    if(modalTitle) modalTitle.textContent = t.modalTitle;
+    if(APPLICATIONS_OPEN){
+      applicationLabel.textContent = t.applyBtn;
+      document.querySelector('#applyForm .m-title').textContent = t.modalTitle;
+    }
 
     var csTitle = document.getElementById('csTitle');
     if(csTitle) csTitle.textContent = t.csTitle;
 
     var f1 = document.getElementById('winterFoot1'), f2 = document.getElementById('winterFoot2');
     if(f1) f1.textContent = t.foot1;
-    if(f2) f2.textContent = t.foot2;
+    if(f2 && APPLICATIONS_OPEN) f2.textContent = t.foot2;
   }
 
-  // Restores the elements applyWinterText() touched that the language
-  // pipeline doesn't already cover on its own (earnings title + Apply button
-  // aren't part of the i18n system — see changeLang() above).
+  // Restore standard headings and translated labels.
   function restoreOriginalText(){
     var earnTitle = document.querySelector('.s-title.earn-title');
     if(earnTitle) earnTitle.textContent = 'Earnings';
-    setLinkText(document.querySelector('.nav-cta'), 'Apply');
     var csTitle = document.getElementById('csTitle');
     if(csTitle) csTitle.textContent = 'Coming Soon';
     var currentLang = document.documentElement.getAttribute('lang') || 'en';
