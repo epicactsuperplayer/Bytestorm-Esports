@@ -1620,7 +1620,6 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
       <div class="fg" id="gameFieldWrapper">
         <label data-i18n="lblGames">Game(s) *</label> <span class="fg-hint" data-i18n="lblGamesHint">— select one or more</span>
         <div class="game-check-grid" id="gameCheckGrid">
-          <button type="button" class="game-check-item" data-game="Fortnite" onclick="toggleGame(this)">Fortnite</button>
           <button type="button" class="game-check-item" data-game="Brawl Stars" onclick="toggleGame(this)">Brawl Stars</button>
           <button type="button" class="game-check-item" data-game="Formula Apex (Roblox)" onclick="toggleGame(this)">Formula Apex</button>
         </div>
@@ -3187,6 +3186,11 @@ function watchRosterCount(gameKey){
   rosterUnsubs[gameKey] = onValue(gRef, function(snap){
     const players = snap.exists() ? snap.val() : {};
     const entries = Object.values(players);
+    // Card order: "order" number from the database first, then role rank
+    const RANK = ['ceo','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
+    const pos = p => Number(p.order) || 999;
+    const rank = p => { const i = RANK.indexOf(p.roleKey || 'esports'); return i < 0 ? RANK.length : i; };
+    entries.sort((x, y) => pos(x) - pos(y) || rank(x) - rank(y));
     rosterCounts[gameKey] = entries.length;
     rosterPlayers[gameKey] = entries;
 
