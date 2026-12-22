@@ -1207,6 +1207,15 @@ let rosterCache = {};
 let currentGame = 'staff';
 const watchedRosterGames = new Set();
 
+// Same order as the public site: "order" number first, then role rank
+const RANK = ['ceo','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
+function sortedRoster(gameKey){
+  const pos = p => Number(p.order) || 999;
+  const rank = p => { const i = RANK.indexOf(p.roleKey || 'esports'); return i < 0 ? RANK.length : i; };
+  return Object.entries(rosterCache[gameKey] || {})
+    .sort(([,a],[,b]) => pos(a) - pos(b) || rank(a) - rank(b));
+}
+
 function rmRowHtml(gameKey, id, p){
   const status = p.status || 'active';
   const roleOpts = Object.entries(ROLE_BADGES).map(([k,label]) =>
@@ -1215,6 +1224,10 @@ function rmRowHtml(gameKey, id, p){
     <div class="rm-item-top">
       <span class="rm-badge-preview">${escHtml(ROLE_BADGES[p.roleKey] || p.roleKey || 'Player')}</span>
       <span class="rm-badge-preview" style="color:${status==='suspended'?'#fbbf24':status==='active'?'#2ecc71':'var(--m1)'}">${escHtml(status)}</span>
+    </div>
+    <div class="rm-status-row">
+      <button type="button" class="rm-mini" data-action="up" data-id="${id}">▲ Move Up</button>
+      <button type="button" class="rm-mini" data-action="down" data-id="${id}">▼ Move Down</button>
     </div>
     <div class="rm-row">
       <input type="text" class="rm-name" placeholder="Player name" value="${escHtml(p.name || '')}">
@@ -1245,7 +1258,7 @@ function rmRowHtml(gameKey, id, p){
 }
 
 function renderRM(){
-  const entries = Object.entries(rosterCache[currentGame] || {});
+  const entries = sortedRoster(currentGame);
   if(!entries.length){
     rmList.innerHTML = '<div class="rm-empty">No players yet for ' + escHtml(GAMES[currentGame]) + '. Add one below.</div>';
     return;
@@ -1307,7 +1320,16 @@ rmList.addEventListener('click', async (e) => {
   const rowRef = ref(db, 'roster/' + currentGame + '/' + id);
 
   try{
-    if(action === 'save'){
+    if(action === 'up' || action === 'down'){
+      const ids = sortedRoster(currentGame).map(([key]) => key);
+      const from = ids.indexOf(id);
+      const to = from + (action === 'up' ? -1 : 1);
+      if(from < 0 || to < 0 || to >= ids.length) return;
+      [ids[from], ids[to]] = [ids[to], ids[from]];
+      const patch = {};
+      ids.forEach((key, i) => { patch[key + '/order'] = i + 1; });
+      await update(ref(db, 'roster/' + currentGame), patch);
+    } else if(action === 'save'){
       await update(rowRef, {
         name: item.querySelector('.rm-name').value.trim(),
         num: item.querySelector('.rm-num').value.trim(),
