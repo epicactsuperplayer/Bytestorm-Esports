@@ -541,24 +541,6 @@
   .earn-amt{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:#4ade80;white-space:nowrap;flex-shrink:0}
   .earn-empty{grid-column:1/-1;padding:24px;text-align:center;font-size:12px;color:var(--m2)}
   @media(max-width:640px){.earn-total-card{padding:24px 18px}}
-  /* — Ranked Team BS — */
-  .rk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
-  .rk-card{background:var(--s1);border:1px solid var(--b2);border-radius:12px;overflow:hidden;transition:border-color .2s}
-  .rk-card:hover{border-color:#3a3a3a}
-  .rk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;background:var(--s2);border-bottom:1px solid var(--b1)}
-  .rk-team{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rk-tag{flex-shrink:0;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:#fff;color:#000;padding:3px 9px;border-radius:2px}
-  .rk-member{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--b1)}
-  .rk-member:first-child{border-top:0}
-  .rk-flag{width:26px;height:18px;object-fit:cover;border-radius:2px;flex-shrink:0}
-  .rk-flag-ph{width:26px;height:18px;flex-shrink:0;border:1px dashed var(--b2);border-radius:2px}
-  .rk-who{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-  .rk-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rk-sub{font-size:10.5px;color:var(--m2);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rk-lead{flex-shrink:0;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;border:1px solid #d97706;background:#1c1000;box-shadow:0 0 6px #92400e88;text-shadow:0 0 8px #fbbf2499;padding:2px 7px;border-radius:2px}
-  .rk-member.is-leader{background:rgba(217,119,6,.06)}
-  .rk-member.open .rk-name{color:var(--m2)}
-  .rk-empty{grid-column:1/-1;padding:24px;text-align:center;font-size:12px;color:var(--m2)}
   /* ── News ── */
   .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .news-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;cursor:pointer;transition:background .2s,border-color .2s}
@@ -721,11 +703,6 @@
 
   /* — News & earnings — */
   html[data-theme="winter"] .earn-total-card{background:linear-gradient(160deg,#1B3A56,#0A1622);border-color:#24435F}
-  html[data-theme="winter"] .rk-card{background:#0F2133;border-color:#24435F;border-radius:18px}
-  html[data-theme="winter"] .rk-card:hover{border-color:#3E6E96}
-  html[data-theme="winter"] .rk-head{background:#0A1622;border-color:#24435F}
-  html[data-theme="winter"] .rk-member{border-color:#24435F}
-  html[data-theme="winter"] .rk-tag{background:#1B3A56;color:#7FD4FF}
   html[data-theme="winter"] .news-overlay,html[data-theme="winter"] .m-overlay{background:rgba(63,180,240,.28)}
   html[data-theme="winter"] .news-modal,html[data-theme="winter"] .modal{background:#0F2133;border-color:#24435F;box-shadow:0 20px 60px rgba(63,180,240,.3)}
 
@@ -1762,7 +1739,6 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
       <li><a href="#games" class="active">Games</a></li>
       <li><a href="#tournaments">Tournaments</a></li>
       <li><a href="#earnings">Earnings</a></li>
-      <li><a href="#ranked">Ranked</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#socials">Contact</a></li>
     </ul>
@@ -1952,19 +1928,7 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
 
 <div class="divider"></div>
 
-<!-- ── RANKED TEAM BS ── -->
-<!-- Rendered from Firebase "rankedTeams/{id}" — see the Ranked Team BS module
-     near the end of the page. Max 3 players per team, one leader. -->
-<section class="pad" id="ranked">
-  <div class="wrap">
-    <div class="s-head"><div><div class="s-eye earn-eye">Brawl Stars</div><div class="s-title earn-title">Ranked Teams</div></div></div>
-    <div class="rk-grid" id="rkGrid">
-      <div class="rk-empty">Loading ranked teams…</div>
-    </div>
-  </div>
-</section>
 
-<div class="divider"></div>
 
 <!-- ── NEWS ── -->
 <section class="pad" id="news">
@@ -3418,79 +3382,7 @@ onValue(earningsRef, function(snap){
 });
 </script>
 
-<script type="module">
-// ── Ranked Team BS (Realtime Database, read-only on the public site) ──
-// rankedTeams/{id} = { name, order, leaderId, players:{ pid:{ name, num, region, flag } } }
-// rankedMeta/leaderTitle = custom label for the team leader (default "Squad Leader").
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAY49sWaN-DSKV10uyBB3CeOiABLCtFrSI",
-  authDomain: "bytestorm-friebase-server.firebaseapp.com",
-  databaseURL: "https://bytestorm-friebase-server-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "bytestorm-friebase-server",
-  storageBucket: "bytestorm-friebase-server.firebasestorage.app",
-  messagingSenderId: "400056781433",
-  appId: "1:400056781433:web:9803b0711d85de437f62a8",
-  measurementId: "G-TKJ9JKK7ZF"
-};
-
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const rkGrid = document.getElementById('rkGrid');
-const RK_MAX = 3;
-let rkTeams = {};
-let rkTitle = 'Squad Leader';
-
-function escR(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-  });
-}
-
-function rkMemberHtml(p, isLeader){
-  const flag = /^[a-z]{2}(-[a-z]{2,3})?$/i.test(p.flag || '')
-    ? '<img class="rk-flag" src="https://flagcdn.com/w40/' + escR(String(p.flag).toLowerCase()) + '.png" alt="' + escR(p.region || '') + '" loading="lazy"/>'
-    : '<span class="rk-flag-ph"></span>';
-  const sub = [p.num, p.region].filter(Boolean).map(escR).join(' · ');
-  return '<div class="rk-member' + (isLeader ? ' is-leader' : '') + '">' + flag +
-    '<div class="rk-who"><div class="rk-name">' + escR(p.name || 'Unnamed') + '</div>' +
-    (sub ? '<div class="rk-sub">' + sub + '</div>' : '') + '</div>' +
-    (isLeader ? '<span class="rk-lead" data-arpro-free="ranked-leader" data-arpro-key="title" data-arpro-source="' + escR(rkTitle) + '">' + escR(rkTitle) + '</span>' : '') + '</div>';
-}
-
-function rkTeamHtml(t){
-  // Leader first, then the rest — capped at 3 even if the database somehow holds more.
-  const players = Object.entries(t.players || {}).map(function(e){ return { id: e[0], p: e[1] }; });
-  players.sort(function(a, b){ return (b.id === t.leaderId) - (a.id === t.leaderId); });
-  const shown = players.slice(0, RK_MAX);
-  let rows = shown.map(function(x){ return rkMemberHtml(x.p, x.id === t.leaderId); }).join('');
-  for(let i = shown.length; i < RK_MAX; i++){
-    rows += '<div class="rk-member open"><span class="rk-flag-ph"></span><div class="rk-who"><div class="rk-name">Open Slot</div></div></div>';
-  }
-  return '<div class="rk-card"><div class="rk-head"><div class="rk-team">' + escR(t.name || 'Ranked Squad') +
-    '</div><span class="rk-tag">3v3 Ranked</span></div>' + rows + '</div>';
-}
-
-function renderRanked(){
-  const teams = Object.values(rkTeams).sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
-  rkGrid.innerHTML = teams.length ? teams.map(rkTeamHtml).join('') : '<div class="rk-empty">No ranked teams yet.</div>';
-  window.dispatchEvent(new Event('arpro:fields-updated'));
-}
-
-onValue(ref(db, 'rankedMeta/leaderTitle'), function(snap){
-  rkTitle = (snap.exists() && String(snap.val()).trim()) || 'Squad Leader';
-  renderRanked();
-});
-onValue(ref(db, 'rankedTeams'), function(snap){
-  rkTeams = snap.exists() ? snap.val() : {};
-  renderRanked();
-}, function(err){
-  console.error('Ranked teams listener error:', err);
-  rkGrid.innerHTML = '<div class="rk-empty">Could not load ranked teams.</div>';
-});
-</script>
 
 <script type="module">
 // ── Roster Numbers (Realtime Database, read-only) ──
