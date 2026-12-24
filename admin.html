@@ -1193,8 +1193,12 @@ tmSeedBtn.addEventListener('click', async () => {
 // which writes to games/{gameKey} and this module watches it live.
 const STATIC_GROUPS = { staff:'Staff', academy:'Academy' };
 let GAMES = { ...STATIC_GROUPS };
+const BS_ROLES = {
+  aggro:'Aggro', tank:'Tank', assassin:'Assassin', marksman:'Marksman', thrower:'Thrower',
+  controller:'Controller', damage:'Damage Dealer', support:'Support', flex:'Flex'
+};
 const ROLE_BADGES = {
-  ceo:'CEO', captain:'Team Captain', esports:'Esports Player', reserve:'Reserve Player', normal:'Normal Player',
+  ceo:'CEO', 'vice-president':'Vice President', captain:'Team Captain', esports:'Esports Player', reserve:'Reserve Player', normal:'Normal Player',
   'academy-esports':'Academy Esports Player', 'academy-reserve':'Academy Reserve Player', 'academy-normal':'Academy Normal Player',
   editor:'Editor', recruiter:'Recruiter', moderator:'Moderator',
   trainer:'Trainer', trainee:'Trainee', open:'Position Open'
@@ -1208,7 +1212,7 @@ let currentGame = 'staff';
 const watchedRosterGames = new Set();
 
 // Same order as the public site: "order" number first, then role rank
-const RANK = ['ceo','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
+const RANK = ['ceo','vice-president','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
 function sortedRoster(gameKey){
   const pos = p => Number(p.order) || 999;
   const rank = p => { const i = RANK.indexOf(p.roleKey || 'esports'); return i < 0 ? RANK.length : i; };
@@ -1220,6 +1224,8 @@ function rmRowHtml(gameKey, id, p){
   const status = p.status || 'active';
   const roleOpts = Object.entries(ROLE_BADGES).map(([k,label]) =>
     `<option value="${k}" ${p.roleKey===k?'selected':''}>${label}</option>`).join('');
+  const bsOpts = '<option value="">No Brawl Stars role</option>' + Object.entries(BS_ROLES).map(([k,label]) =>
+    `<option value="${k}" ${p.bsRole===k?'selected':''}>${label}</option>`).join('');
   return `<div class="rm-item" data-id="${id}">
     <div class="rm-item-top">
       <span class="rm-badge-preview">${escHtml(ROLE_BADGES[p.roleKey] || p.roleKey || 'Player')}</span>
@@ -1236,6 +1242,9 @@ function rmRowHtml(gameKey, id, p){
     <div class="rm-row">
       <select class="rm-role">${roleOpts}</select>
       <input type="text" class="rm-plays" placeholder="Plays (e.g. FN, BS)" value="${escHtml(p.plays || '')}">
+    </div>
+    <div class="rm-row">
+      <select class="rm-bsrole" aria-label="Brawl Stars role">${bsOpts}</select>
     </div>
     <div class="rm-row">
       <input type="text" class="rm-region" placeholder="Region (e.g. EU – Austria)" value="${escHtml(p.region || '')}">
@@ -1334,6 +1343,7 @@ rmList.addEventListener('click', async (e) => {
         name: item.querySelector('.rm-name').value.trim(),
         num: item.querySelector('.rm-num').value.trim(),
         roleKey: item.querySelector('.rm-role').value,
+        bsRole: item.querySelector('.rm-bsrole').value,
         plays: item.querySelector('.rm-plays').value.trim(),
         region: item.querySelector('.rm-region').value.trim(),
         flag: item.querySelector('.rm-flag').value.trim().toLowerCase()
