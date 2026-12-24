@@ -255,6 +255,10 @@
   .rp-badge.staff-r{color:#34d399;border-color:#064e3b}
   .rp-badge.normal{color:var(--m2);border-color:var(--b2)}
   .rp-badge.ceo{color:#f9a8c9;border-color:#c96a8a;background:#1a0a0f}
+  .rp-badge.vice-president{color:#fecdd3;border-color:#f43f5e;background:#22060d;box-shadow:0 0 7px #be123c99;text-shadow:0 0 8px #fb718599}
+  .rp-bs{display:inline-block;margin-bottom:6px;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;color:var(--c);border:1px solid var(--c);position:relative;z-index:2;align-self:flex-start;width:fit-content}
+  .rp-bs.aggro{--c:#ff6b4a}.rp-bs.tank{--c:#60a5fa}.rp-bs.assassin{--c:#c084fc}.rp-bs.marksman{--c:#facc15}.rp-bs.thrower{--c:#a3e635}
+  .rp-bs.controller{--c:#22d3ee}.rp-bs.damage{--c:#f87171}.rp-bs.support{--c:#4ade80}.rp-bs.flex{--c:#e5e7eb}
   .rp-badge.captain{color:#fde68a;border-color:#d97706;background:#1c1000;box-shadow:0 0 6px #92400e88;text-shadow:0 0 8px #fbbf2499}
   .rp-banner{width:100%;height:170px;overflow:hidden;background:#0a0a0a}
   .rp-banner img{width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
@@ -803,6 +807,7 @@
   html[data-theme="winter"] body{background:radial-gradient(ellipse at 50% -10%,#173653 0%,#0A1622 55%,#06101A 100%) fixed}
   html[data-theme="winter"] .rp-badge.normal,html[data-theme="winter"] .rp-badge.open{color:#A9C7E0;border-color:#24435F;background:#0F2133}
   html[data-theme="winter"] .rp-badge.ceo{color:#7FD4FF;border-color:#2A6A94;background:#0E2A40}
+  html[data-theme="winter"] .rp-badge.vice-president{color:#FDA4AF;border-color:#9F1239;background:#2E0A16}
   html[data-theme="winter"] .rp-badge.captain{color:#FBBF24;border-color:#78560A;background:#2A200A}
   html[data-theme="winter"] .rp-badge.esports{color:#C084FC;border-color:#4C2A78;background:#22123A}
   html[data-theme="winter"] .rp-badge.content{color:#A78BFA;border-color:#43307A;background:#1E1638}
@@ -3082,8 +3087,13 @@ const firebaseConfig = {
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
+const BS_ROLES = {
+  aggro:'Aggro', tank:'Tank', assassin:'Assassin', marksman:'Marksman', thrower:'Thrower',
+  controller:'Controller', damage:'Damage Dealer', support:'Support', flex:'Flex'
+};
+
 const ROLE_LABELS = {
-  ceo:'CEO', captain:'Team Captain', esports:'Esports Player', reserve:'Reserve Player', normal:'Normal Player',
+  ceo:'CEO', 'vice-president':'Vice President', captain:'Team Captain', esports:'Esports Player', reserve:'Reserve Player', normal:'Normal Player',
   'academy-esports':'Academy Esports Player', 'academy-reserve':'Academy Reserve Player', 'academy-normal':'Academy Normal Player',
   editor:'Editor', recruiter:'Recruiter', moderator:'Moderator',
   trainer:'Trainer', trainee:'Trainee', open:'Position Open'
@@ -3135,7 +3145,10 @@ function buildPlayerCard(p){
   const badgeClass = p.status === 'suspended' ? 'suspended' : (isOpenSlot ? 'open' : roleKey);
   const badgeLabel = p.status === 'suspended' ? 'Suspended' : (isOpenSlot ? roleLabel : roleLabel);
 
-  return `<div class="rp-card">${flagImg}<div class="rp-top"><span class="rp-num">${esc(p.num || '—')}</span><span class="rp-badge ${esc(badgeClass)}">${esc(badgeLabel)}</span></div><div class="rp-name">${esc(p.name || 'Unnamed')}</div><div class="rp-meta">${metaHtml}</div></div>`;
+  const bsHtml = (!isOpenSlot && BS_ROLES[p.bsRole])
+    ? `<span class="rp-bs ${esc(p.bsRole)}">BS: ${esc(BS_ROLES[p.bsRole])}</span>` : '';
+
+  return `<div class="rp-card">${flagImg}<div class="rp-top"><span class="rp-num">${esc(p.num || '—')}</span><span class="rp-badge ${esc(badgeClass)}">${esc(badgeLabel)}</span></div><div class="rp-name">${esc(p.name || 'Unnamed')}</div>${bsHtml}<div class="rp-meta">${metaHtml}</div></div>`;
 }
 
 const gamesGrid = document.getElementById('gamesGrid');
@@ -3187,7 +3200,7 @@ function watchRosterCount(gameKey){
     const players = snap.exists() ? snap.val() : {};
     const entries = Object.values(players);
     // Card order: "order" number from the database first, then role rank
-    const RANK = ['ceo','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
+    const RANK = ['ceo','vice-president','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
     const pos = p => Number(p.order) || 999;
     const rank = p => { const i = RANK.indexOf(p.roleKey || 'esports'); return i < 0 ? RANK.length : i; };
     entries.sort((x, y) => pos(x) - pos(y) || rank(x) - rank(y));
