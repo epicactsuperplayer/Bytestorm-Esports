@@ -1607,6 +1607,11 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
         </div>
       </div>
 
+      <div class="fg" id="bsRoleWrapper" style="display:none">
+        <label for="f-bsrole">Brawl Stars Role *</label>
+        <select id="f-bsrole"><option value="">Select your role</option><option>Aggro</option><option>Tank</option><option>Assassin</option><option>Marksman</option><option>Thrower</option><option>Controller</option><option>Damage Dealer</option><option>Support</option><option>Flex</option></select>
+      </div>
+
       <div class="fgr">
         <div class="fg"><label data-i18n="lblRegion">Region *</label>
           <select id="f-region">
@@ -2371,6 +2376,17 @@ function checkNumLive(){
 })();
 
 // ── Apply ──
+function wantsBsRole(){
+  return appType==='gamer' && selectedGames.indexOf('Brawl Stars')!==-1;
+}
+function syncBsRole(){
+  var show=wantsBsRole();
+  document.getElementById('bsRoleWrapper').style.display=show?'':'none';
+  if(!show) document.getElementById('f-bsrole').value='';
+}
+// Runs after the button's own handler, and after the form is reset or reopened
+document.addEventListener('click',function(){ setTimeout(syncBsRole,0); });
+
 function buildAppData(){
   if(!APPLICATIONS_OPEN) return null;
   var name=document.getElementById('f-name').value.trim();
@@ -2389,6 +2405,8 @@ function buildAppData(){
   }
   if(appType==='gamer' && !gtag){alert('Please fill in all required fields (marked with *).'); return null}
   if(appType==='gamer' && selectedGames.length===0){alert('Please select at least one game.'); return null}
+  var bsRole=document.getElementById('f-bsrole').value;
+  if(wantsBsRole() && !bsRole){alert('Please select your Brawl Stars role.'); return null}
   if(!hasDiscordVal){alert('Please tell us whether you have Discord.'); return null}
 
   var discordUser='', discordDisplay='';
@@ -2407,6 +2425,7 @@ function buildAppData(){
     +(appType==='gamer' ? ('Gamer Tag:        '+gtag+'\n') : '')
     +'Applying As:      '+(appType==='gamer'?'Gamer':'Staff')+'\n'
     +(appType==='gamer' ? ('Game(s):          '+gamesText+'\n') : '')
+    +(wantsBsRole() ? ('BS Role:          '+bsRole+'\n') : '')
     +'Region:           '+region+'\n'
     +'Role:             '+role+'\n'
     +'Jersey Number:    '+(num||'Not specified')+'\n'
