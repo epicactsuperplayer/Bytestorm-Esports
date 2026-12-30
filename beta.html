@@ -14,7 +14,7 @@
 <!-- END ARPRO BETA INIT -->
   <script>
     // Set to true and redeploy to reopen player and staff applications.
-    const APPLICATIONS_OPEN = false;
+    const APPLICATIONS_OPEN = true;
 
     // Apply saved theme choice before first paint to avoid a flash of the wrong style.
     try {
@@ -255,6 +255,10 @@
   .rp-badge.staff-r{color:#34d399;border-color:#064e3b}
   .rp-badge.normal{color:var(--m2);border-color:var(--b2)}
   .rp-badge.ceo{color:#f9a8c9;border-color:#c96a8a;background:#1a0a0f}
+  .rp-badge.vice-president{color:#fecdd3;border-color:#f43f5e;background:#22060d;box-shadow:0 0 7px #be123c99;text-shadow:0 0 8px #fb718599}
+  .rp-bs{display:inline-block;margin-bottom:6px;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;color:var(--c);border:1px solid var(--c);position:relative;z-index:2;align-self:flex-start;width:fit-content}
+  .rp-bs.aggro{--c:#ff6b4a}.rp-bs.tank{--c:#60a5fa}.rp-bs.assassin{--c:#c084fc}.rp-bs.marksman{--c:#facc15}.rp-bs.thrower{--c:#a3e635}
+  .rp-bs.controller{--c:#22d3ee}.rp-bs.damage{--c:#f87171}.rp-bs.support{--c:#4ade80}.rp-bs.flex{--c:#e5e7eb}
   .rp-badge.captain{color:#fde68a;border-color:#d97706;background:#1c1000;box-shadow:0 0 6px #92400e88;text-shadow:0 0 8px #fbbf2499}
   .rp-banner{width:100%;height:170px;overflow:hidden;background:#0a0a0a}
   .rp-banner img{width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
@@ -537,24 +541,6 @@
   .earn-amt{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:#4ade80;white-space:nowrap;flex-shrink:0}
   .earn-empty{grid-column:1/-1;padding:24px;text-align:center;font-size:12px;color:var(--m2)}
   @media(max-width:640px){.earn-total-card{padding:24px 18px}}
-  /* — Ranked Team BS — */
-  .rk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
-  .rk-card{background:var(--s1);border:1px solid var(--b2);border-radius:12px;overflow:hidden;transition:border-color .2s}
-  .rk-card:hover{border-color:#3a3a3a}
-  .rk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;background:var(--s2);border-bottom:1px solid var(--b1)}
-  .rk-team{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rk-tag{flex-shrink:0;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:#fff;color:#000;padding:3px 9px;border-radius:2px}
-  .rk-member{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--b1)}
-  .rk-member:first-child{border-top:0}
-  .rk-flag{width:26px;height:18px;object-fit:cover;border-radius:2px;flex-shrink:0}
-  .rk-flag-ph{width:26px;height:18px;flex-shrink:0;border:1px dashed var(--b2);border-radius:2px}
-  .rk-who{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-  .rk-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rk-sub{font-size:10.5px;color:var(--m2);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rk-lead{flex-shrink:0;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;border:1px solid #d97706;background:#1c1000;box-shadow:0 0 6px #92400e88;text-shadow:0 0 8px #fbbf2499;padding:2px 7px;border-radius:2px}
-  .rk-member.is-leader{background:rgba(217,119,6,.06)}
-  .rk-member.open .rk-name{color:var(--m2)}
-  .rk-empty{grid-column:1/-1;padding:24px;text-align:center;font-size:12px;color:var(--m2)}
   /* ── News ── */
   .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .news-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;cursor:pointer;transition:background .2s,border-color .2s}
@@ -717,11 +703,6 @@
 
   /* — News & earnings — */
   html[data-theme="winter"] .earn-total-card{background:linear-gradient(160deg,#1B3A56,#0A1622);border-color:#24435F}
-  html[data-theme="winter"] .rk-card{background:#0F2133;border-color:#24435F;border-radius:18px}
-  html[data-theme="winter"] .rk-card:hover{border-color:#3E6E96}
-  html[data-theme="winter"] .rk-head{background:#0A1622;border-color:#24435F}
-  html[data-theme="winter"] .rk-member{border-color:#24435F}
-  html[data-theme="winter"] .rk-tag{background:#1B3A56;color:#7FD4FF}
   html[data-theme="winter"] .news-overlay,html[data-theme="winter"] .m-overlay{background:rgba(63,180,240,.28)}
   html[data-theme="winter"] .news-modal,html[data-theme="winter"] .modal{background:#0F2133;border-color:#24435F;box-shadow:0 20px 60px rgba(63,180,240,.3)}
 
@@ -803,6 +784,7 @@
   html[data-theme="winter"] body{background:radial-gradient(ellipse at 50% -10%,#173653 0%,#0A1622 55%,#06101A 100%) fixed}
   html[data-theme="winter"] .rp-badge.normal,html[data-theme="winter"] .rp-badge.open{color:#A9C7E0;border-color:#24435F;background:#0F2133}
   html[data-theme="winter"] .rp-badge.ceo{color:#7FD4FF;border-color:#2A6A94;background:#0E2A40}
+  html[data-theme="winter"] .rp-badge.vice-president{color:#FDA4AF;border-color:#9F1239;background:#2E0A16}
   html[data-theme="winter"] .rp-badge.captain{color:#FBBF24;border-color:#78560A;background:#2A200A}
   html[data-theme="winter"] .rp-badge.esports{color:#C084FC;border-color:#4C2A78;background:#22123A}
   html[data-theme="winter"] .rp-badge.content{color:#A78BFA;border-color:#43307A;background:#1E1638}
@@ -1556,6 +1538,13 @@ html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .arpro-hero-social a {
     #applicationTrigger:not(.is-open) svg {display:none;}
   }
 </style>
+<style>
+</style>
+<style>
+  html[data-arpro-wide="on"] #sectionNav a[href="archive.html"]::before{content:none}
+  html[data-arpro-wide="on"] #sectionNav a[href="archive.html"] svg{width:16px;height:16px;flex:none}
+  #sectionNav a[href="archive.html"]{display:inline-flex;align-items:center;gap:10px}
+</style>
 </head>
 <body>
 
@@ -1620,10 +1609,14 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
       <div class="fg" id="gameFieldWrapper">
         <label data-i18n="lblGames">Game(s) *</label> <span class="fg-hint" data-i18n="lblGamesHint">— select one or more</span>
         <div class="game-check-grid" id="gameCheckGrid">
-          <button type="button" class="game-check-item" data-game="Fortnite" onclick="toggleGame(this)">Fortnite</button>
           <button type="button" class="game-check-item" data-game="Brawl Stars" onclick="toggleGame(this)">Brawl Stars</button>
           <button type="button" class="game-check-item" data-game="Formula Apex (Roblox)" onclick="toggleGame(this)">Formula Apex</button>
         </div>
+      </div>
+
+      <div class="fg" id="bsRoleWrapper" style="display:none">
+        <label for="f-bsrole">Brawl Stars Role *</label>
+        <select id="f-bsrole"><option value="">Select your role</option><option>Aggro</option><option>Tank</option><option>Assassin</option><option>Marksman</option><option>Thrower</option><option>Controller</option><option>Damage Dealer</option><option>Support</option><option>Flex</option></select>
       </div>
 
       <div class="fgr">
@@ -1758,9 +1751,9 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
       <li><a href="#games" class="active">Games</a></li>
       <li><a href="#tournaments">Tournaments</a></li>
       <li><a href="#earnings">Earnings</a></li>
-      <li><a href="#ranked">Ranked</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#socials">Contact</a></li>
+      <li><a href="archive.html" aria-label="Archive" title="Archive"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg><span class="arc-label">Archive</span></a></li>
     </ul>
     <div class="nav-actions">
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleByteTheme()" aria-label="Switch site style">
@@ -1948,19 +1941,7 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
 
 <div class="divider"></div>
 
-<!-- ── RANKED TEAM BS ── -->
-<!-- Rendered from Firebase "rankedTeams/{id}" — see the Ranked Team BS module
-     near the end of the page. Max 3 players per team, one leader. -->
-<section class="pad" id="ranked">
-  <div class="wrap">
-    <div class="s-head"><div><div class="s-eye earn-eye">Brawl Stars</div><div class="s-title earn-title">Ranked Teams</div></div></div>
-    <div class="rk-grid" id="rkGrid">
-      <div class="rk-empty">Loading ranked teams…</div>
-    </div>
-  </div>
-</section>
 
-<div class="divider"></div>
 
 <!-- ── NEWS ── -->
 <section class="pad" id="news">
@@ -1972,6 +1953,37 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
     </div>
   </div>
 </section>
+
+<script>
+// A season is a calendar year. Nothing is moved or deleted in Firebase:
+// anything dated before the current year is simply shown here.
+window.bsArchive=(function(){
+  var news={}, results={}, open={};
+  function year(d){var m=String(d||'').match(/\b20\d\d\b/);return m?+m[0]:null;}
+  function isPast(d){var y=year(d);return y!==null&&y<new Date().getFullYear();}
+  function group(items){var g={};items.forEach(function(x){var y=year(x.date);(g[y]=g[y]||[]).push(x.html);});return g;}
+  function draw(){
+    var box=document.getElementById('arcList');
+    if(!box) return; // the archive is shown on archive.html
+    var years=Object.keys(Object.assign({},news,results)).sort().reverse();
+    box.innerHTML=years.length?years.map(function(y){
+      var r=results[y]||[], n=news[y]||[];
+      return '<details class="arc-season" data-y="'+y+'"'+(open[y]?' open':'')+'><summary>'+y+' season<small>Results: '+r.length+', news: '+n.length+'</small></summary>'
+        +(r.length?'<div class="th-section-label">Tournaments</div><div class="tourn-list">'+r.join('')+'</div>':'')
+        +(n.length?'<div class="th-section-label">News</div><div class="news-grid">'+n.join('')+'</div>':'')
+        +'</details>';
+    }).join(''):'<p class="arc-empty">No past seasons yet.</p>';
+    box.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.y]=d.open;});});
+  }
+  // Re-render if the page is left open over New Year
+  var seen=new Date().getFullYear(), redo=[];
+  setInterval(function(){var y=new Date().getFullYear();if(y!==seen){seen=y;redo.forEach(function(f){f();});}},30000);
+  return {isPast:isPast,
+    onNewSeason:function(f){redo.push(f);},
+    setNews:function(i){news=group(i);draw();},
+    setResults:function(i){results=group(i);draw();}};
+})();
+</script>
 
 <!-- News Modal -->
 <div class="news-overlay" id="newsModal" onclick="if(event.target===this)closeNews()">
@@ -2403,6 +2415,17 @@ function checkNumLive(){
 })();
 
 // ── Apply ──
+function wantsBsRole(){
+  return appType==='gamer' && selectedGames.indexOf('Brawl Stars')!==-1;
+}
+function syncBsRole(){
+  var show=wantsBsRole();
+  document.getElementById('bsRoleWrapper').style.display=show?'':'none';
+  if(!show) document.getElementById('f-bsrole').value='';
+}
+// Runs after the button's own handler, and after the form is reset or reopened
+document.addEventListener('click',function(){ setTimeout(syncBsRole,0); });
+
 function buildAppData(){
   if(!APPLICATIONS_OPEN) return null;
   var name=document.getElementById('f-name').value.trim();
@@ -2421,6 +2444,8 @@ function buildAppData(){
   }
   if(appType==='gamer' && !gtag){alert('Please fill in all required fields (marked with *).'); return null}
   if(appType==='gamer' && selectedGames.length===0){alert('Please select at least one game.'); return null}
+  var bsRole=document.getElementById('f-bsrole').value;
+  if(wantsBsRole() && !bsRole){alert('Please select your Brawl Stars role.'); return null}
   if(!hasDiscordVal){alert('Please tell us whether you have Discord.'); return null}
 
   var discordUser='', discordDisplay='';
@@ -2439,6 +2464,7 @@ function buildAppData(){
     +(appType==='gamer' ? ('Gamer Tag:        '+gtag+'\n') : '')
     +'Applying As:      '+(appType==='gamer'?'Gamer':'Staff')+'\n'
     +(appType==='gamer' ? ('Game(s):          '+gamesText+'\n') : '')
+    +(wantsBsRole() ? ('BS Role:          '+bsRole+'\n') : '')
     +'Region:           '+region+'\n'
     +'Role:             '+role+'\n'
     +'Jersey Number:    '+(num||'Not specified')+'\n'
@@ -2750,6 +2776,11 @@ function changeLang(lang){
     else if(a.href.includes('#tournaments'))a.textContent=t.navTournaments;
     else if(a.href.includes('#news'))a.textContent=t.navNews;
     else if(a.href.includes('#socials'))a.textContent=t.navSocials;
+    else if(a.href.includes('archive.html')){
+      var word={en:'Archive','de-at':'Archiv',de:'Archiv',ar:'الأرشيف','ar-sy':'الأرشيف',it:'Archivio',nl:'Archief',ja:'アーカイブ',hu:'Archívum',fr:'Archives',es:'Archivo',pt:'Arquivo','pt-br':'Arquivo',tr:'Arşiv',pl:'Archiwum'}[lang]||'Archive';
+      a.querySelector('.arc-label').textContent=word; // only the text, so the icon stays
+      a.title=word; a.setAttribute('aria-label',word);
+    }
   });
   // Earnings' heading (.earn-eye/.earn-title) is excluded from this
   // positional lookup and stays static English — it isn't part of the
@@ -3039,8 +3070,13 @@ function render(tournaments){
     return (Number(b[1].round||1)) - (Number(a[1].round||1));
   });
 
-  if(results.length){
-    resultsList.innerHTML = results.map(function(p){ return buildResultCard(p[0], p[1]); }).join('');
+  // Past seasons go to the archive
+  const past = results.filter(function(p){ return window.bsArchive.isPast(p[1].date); });
+  const current = results.filter(function(p){ return !window.bsArchive.isPast(p[1].date); });
+  window.bsArchive.setResults(past.map(function(p){ return { date:p[1].date, html:buildResultCard(p[0], p[1]) }; }));
+
+  if(current.length){
+    resultsList.innerHTML = current.map(function(p){ return buildResultCard(p[0], p[1]); }).join('');
   } else {
     resultsList.innerHTML = '<div class="th-empty" id="th-results-empty">No results yet.</div>';
   }
@@ -3050,8 +3086,11 @@ function render(tournaments){
   window.dispatchEvent(new Event('arpro:fields-updated'));
 }
 
+let lastData = null;
+window.bsArchive.onNewSeason(function(){ if(lastData) render(lastData); });
 onValue(tournRef, function(snap){
   const data = snap.exists() ? snap.val() : {};
+  lastData = data;
   render(data);
 }, function(err){
   console.error('Tournament listener error:', err);
@@ -3083,8 +3122,13 @@ const firebaseConfig = {
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
+const BS_ROLES = {
+  aggro:'Aggro', tank:'Tank', assassin:'Assassin', marksman:'Marksman', thrower:'Thrower',
+  controller:'Controller', damage:'Damage Dealer', support:'Support', flex:'Flex'
+};
+
 const ROLE_LABELS = {
-  ceo:'CEO', captain:'Team Captain', esports:'Esports Player', reserve:'Reserve Player', normal:'Normal Player',
+  ceo:'CEO', 'vice-president':'Vice President', captain:'Team Captain', esports:'Esports Player', reserve:'Reserve Player', normal:'Normal Player',
   'academy-esports':'Academy Esports Player', 'academy-reserve':'Academy Reserve Player', 'academy-normal':'Academy Normal Player',
   editor:'Editor', recruiter:'Recruiter', moderator:'Moderator',
   trainer:'Trainer', trainee:'Trainee', open:'Position Open'
@@ -3136,7 +3180,10 @@ function buildPlayerCard(p){
   const badgeClass = p.status === 'suspended' ? 'suspended' : (isOpenSlot ? 'open' : roleKey);
   const badgeLabel = p.status === 'suspended' ? 'Suspended' : (isOpenSlot ? roleLabel : roleLabel);
 
-  return `<div class="rp-card">${flagImg}<div class="rp-top"><span class="rp-num">${esc(p.num || '—')}</span><span class="rp-badge ${esc(badgeClass)}">${esc(badgeLabel)}</span></div><div class="rp-name">${esc(p.name || 'Unnamed')}</div><div class="rp-meta">${metaHtml}</div></div>`;
+  const bsHtml = (!isOpenSlot && BS_ROLES[p.bsRole])
+    ? `<span class="rp-bs ${esc(p.bsRole)}">BS: ${esc(BS_ROLES[p.bsRole])}</span>` : '';
+
+  return `<div class="rp-card">${flagImg}<div class="rp-top"><span class="rp-num">${esc(p.num || '—')}</span><span class="rp-badge ${esc(badgeClass)}">${esc(badgeLabel)}</span></div><div class="rp-name">${esc(p.name || 'Unnamed')}</div>${bsHtml}<div class="rp-meta">${metaHtml}</div></div>`;
 }
 
 const gamesGrid = document.getElementById('gamesGrid');
@@ -3187,6 +3234,11 @@ function watchRosterCount(gameKey){
   rosterUnsubs[gameKey] = onValue(gRef, function(snap){
     const players = snap.exists() ? snap.val() : {};
     const entries = Object.values(players);
+    // Card order: "order" number from the database first, then role rank
+    const RANK = ['ceo','vice-president','captain','esports','reserve','normal','trainer','recruiter','moderator','editor','academy-esports','academy-reserve','academy-normal','trainee','open'];
+    const pos = p => Number(p.order) || 999;
+    const rank = p => { const i = RANK.indexOf(p.roleKey || 'esports'); return i < 0 ? RANK.length : i; };
+    entries.sort((x, y) => pos(x) - pos(y) || rank(x) - rank(y));
     rosterCounts[gameKey] = entries.length;
     rosterPlayers[gameKey] = entries;
 
@@ -3299,8 +3351,12 @@ function buildNewsCard(index, a){
   </div>`;
 }
 
+let redrawNews = null;
+window.bsArchive.onNewSeason(function(){ if(redrawNews) redrawNews(); });
 onValue(newsRef, function(snap){
   if(!snap.exists()){
+    redrawNews = null;
+    window.bsArchive.setNews([]);
     newsGrid.innerHTML = '<div class="rp-loading">No news yet.</div>';
     window.newsData = [];
     if(window.arproOpenNewsId!==null)window.closeNews();
@@ -3318,7 +3374,19 @@ onValue(newsRef, function(snap){
     return { id:a.id, tag: TAG_FALLBACK[a.tagKey] || 'Announcement', tagKey: a.tagKey, title: a.title, sub:a.sub, img: a.img, img2: a.img2, text: a.text, date: a.date };
   });
 
-  newsGrid.innerHTML = entries.length ? entries.map(function(a, i){ return buildNewsCard(i, a); }).join('') : '<div class="rp-loading">No news yet.</div>';
+  // Past seasons go to the archive; index i still matches window.newsData
+  const drawNews = function(){
+    const current = [], past = [];
+    entries.forEach(function(a, i){
+      const html = buildNewsCard(i, a);
+      if(window.bsArchive.isPast(a.date)) past.push({ date:a.date, html:html });
+      else current.push(html);
+    });
+    newsGrid.innerHTML = current.length ? current.join('') : '<div class="rp-loading">No news yet this season.</div>';
+    window.bsArchive.setNews(past);
+  };
+  drawNews();
+  redrawNews = drawNews;
   if(window.arproOpenNewsId!==null){const i=window.newsData.findIndex(a=>a.id===window.arproOpenNewsId);if(i>=0)window.openNews(i);else window.closeNews();}
   window.dispatchEvent(new Event('arpro:news-updated'));
 
@@ -3326,7 +3394,7 @@ onValue(newsRef, function(snap){
   const activeLang = document.documentElement.getAttribute('lang') || 'en';
   const t = (window.translations && window.translations[activeLang]) || null;
   if(t){
-    newsGrid.querySelectorAll('[data-tagkey]').forEach(function(el){
+    document.querySelectorAll('#newsGrid [data-tagkey], #arcList [data-tagkey]').forEach(function(el){
       const k = el.getAttribute('data-tagkey');
       if(t[k]) el.textContent = t[k];
     });
@@ -3401,79 +3469,7 @@ onValue(earningsRef, function(snap){
 });
 </script>
 
-<script type="module">
-// ── Ranked Team BS (Realtime Database, read-only on the public site) ──
-// rankedTeams/{id} = { name, order, leaderId, players:{ pid:{ name, num, region, flag } } }
-// rankedMeta/leaderTitle = custom label for the team leader (default "Squad Leader").
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAY49sWaN-DSKV10uyBB3CeOiABLCtFrSI",
-  authDomain: "bytestorm-friebase-server.firebaseapp.com",
-  databaseURL: "https://bytestorm-friebase-server-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "bytestorm-friebase-server",
-  storageBucket: "bytestorm-friebase-server.firebasestorage.app",
-  messagingSenderId: "400056781433",
-  appId: "1:400056781433:web:9803b0711d85de437f62a8",
-  measurementId: "G-TKJ9JKK7ZF"
-};
-
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const rkGrid = document.getElementById('rkGrid');
-const RK_MAX = 3;
-let rkTeams = {};
-let rkTitle = 'Squad Leader';
-
-function escR(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-  });
-}
-
-function rkMemberHtml(p, isLeader){
-  const flag = /^[a-z]{2}(-[a-z]{2,3})?$/i.test(p.flag || '')
-    ? '<img class="rk-flag" src="https://flagcdn.com/w40/' + escR(String(p.flag).toLowerCase()) + '.png" alt="' + escR(p.region || '') + '" loading="lazy"/>'
-    : '<span class="rk-flag-ph"></span>';
-  const sub = [p.num, p.region].filter(Boolean).map(escR).join(' · ');
-  return '<div class="rk-member' + (isLeader ? ' is-leader' : '') + '">' + flag +
-    '<div class="rk-who"><div class="rk-name">' + escR(p.name || 'Unnamed') + '</div>' +
-    (sub ? '<div class="rk-sub">' + sub + '</div>' : '') + '</div>' +
-    (isLeader ? '<span class="rk-lead" data-arpro-free="ranked-leader" data-arpro-key="title" data-arpro-source="' + escR(rkTitle) + '">' + escR(rkTitle) + '</span>' : '') + '</div>';
-}
-
-function rkTeamHtml(t){
-  // Leader first, then the rest — capped at 3 even if the database somehow holds more.
-  const players = Object.entries(t.players || {}).map(function(e){ return { id: e[0], p: e[1] }; });
-  players.sort(function(a, b){ return (b.id === t.leaderId) - (a.id === t.leaderId); });
-  const shown = players.slice(0, RK_MAX);
-  let rows = shown.map(function(x){ return rkMemberHtml(x.p, x.id === t.leaderId); }).join('');
-  for(let i = shown.length; i < RK_MAX; i++){
-    rows += '<div class="rk-member open"><span class="rk-flag-ph"></span><div class="rk-who"><div class="rk-name">Open Slot</div></div></div>';
-  }
-  return '<div class="rk-card"><div class="rk-head"><div class="rk-team">' + escR(t.name || 'Ranked Squad') +
-    '</div><span class="rk-tag">3v3 Ranked</span></div>' + rows + '</div>';
-}
-
-function renderRanked(){
-  const teams = Object.values(rkTeams).sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
-  rkGrid.innerHTML = teams.length ? teams.map(rkTeamHtml).join('') : '<div class="rk-empty">No ranked teams yet.</div>';
-  window.dispatchEvent(new Event('arpro:fields-updated'));
-}
-
-onValue(ref(db, 'rankedMeta/leaderTitle'), function(snap){
-  rkTitle = (snap.exists() && String(snap.val()).trim()) || 'Squad Leader';
-  renderRanked();
-});
-onValue(ref(db, 'rankedTeams'), function(snap){
-  rkTeams = snap.exists() ? snap.val() : {};
-  renderRanked();
-}, function(err){
-  console.error('Ranked teams listener error:', err);
-  rkGrid.innerHTML = '<div class="rk-empty">Could not load ranked teams.</div>';
-});
-</script>
 
 <script type="module">
 // ── Roster Numbers (Realtime Database, read-only) ──
@@ -3759,6 +3755,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeJerse
     '#earnings':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.6 5 1.4 5 4 0 1.1-1.1 1.9-2.5 1.9-1.2 0-2.2-.5-2.7-1.4M12 6.5V8M12 16v1.5"/></svg>',
     '#ranked':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
     '#news':'<svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h3"/></svg>',
+    'archive.html':'<svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>',
     '#socials':'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'
   };
   var links=[].slice.call(nav.querySelectorAll('a'));
