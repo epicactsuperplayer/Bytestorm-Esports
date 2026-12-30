@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive | Bytestorm Esports</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('byts-theme')==='winter')document.documentElement.setAttribute('data-theme','winter')}catch(e){}</script>
+<style>
+:root{--bg:#060606;--card:#0e0e0e;--line:#262626;--txt:#e8e8e8;--dim:#8a8a8a}
+html[data-theme="winter"]{--bg:#0A1622;--card:#0F2133;--line:#24435F;--dim:#9DBBD3}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif}
+a{color:inherit}
+h1,summary{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+h1{font-size:52px;margin:28px 0 4px}
+h2{font-size:15px;margin:8px 0;color:var(--dim)}
+p,small{color:var(--dim)}
+.season{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:16px 0;font-size:28px;font-weight:900}
+summary small{font:400 13px system-ui;text-transform:none;margin-left:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;overflow-wrap:anywhere}
+.item b{display:block}
+.win{border-left:3px solid #34d399}.loss,.dsq{border-left:3px solid #f87171}
+.news summary{font:700 16px system-ui;text-transform:none;padding:0}
+.news img{max-width:100%;border-radius:8px;margin-top:10px}
+.news div{white-space:pre-line;margin-top:8px}
+</style>
+</head>
+<body>
+<a href="index.html">Back to Bytestorm Esports</a>
+<h1>Archive</h1>
+<p>Each season’s tournaments and news move here on January 1st.</p>
+<p id="status" role="status">Loading…</p>
+<main id="list"></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAY49sWaN-DSKV10uyBB3CeOiABLCtFrSI",
+  authDomain: "bytestorm-friebase-server.firebaseapp.com",
+  databaseURL: "https://bytestorm-friebase-server-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bytestorm-friebase-server",
+  storageBucket: "bytestorm-friebase-server.firebasestorage.app",
+  messagingSenderId: "400056781433",
+  appId: "1:400056781433:web:9803b0711d85de437f62a8",
+  measurementId: "G-TKJ9JKK7ZF"
+};
+const db = getDatabase(initializeApp(firebaseConfig));
+const list = document.getElementById('list'), status = document.getElementById('status');
+let tourns = null, news = null;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const year = d => { const m = String(d || '').match(/\b20\d\d\b/); return m ? +m[0] : null; };
+const past = x => year(x.date) !== null && year(x.date) < new Date().getFullYear();
+function result([id, t]){
+  const score = t.status === 'dsq' ? (t.note || 'Disqualified') : `BYTS ${Number(t.byts||0)} – ${Number(t.opp||0)} ${t.opponent || 'TBA'}`;
+  return `<div class="item ${esc(t.status)}"><b>${esc(t.name)}</b>${esc(t.status.toUpperCase())}: ${esc(score)}<br><small>${esc([t.team || 'Bytestorm Esports', t.game, t.date].filter(Boolean).join(', '))}</small></div>`;
+}
+function post(a){
+  const imgs = [a.img, a.img2].filter(Boolean).map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('');
+  return `<details class="item news"><summary>${esc(a.title)}</summary><small>${esc(a.date)}</small>${imgs}<div>${esc(a.text || a.sub)}</div></details>`;
+}
+function draw(){
+  if(!tourns || !news) return;
+  const r = Object.entries(tourns).filter(([,t]) => ['win','loss','dsq'].includes(t.status) && past(t))
+    .sort((a,b) => b[1].date.localeCompare(a[1].date) || (b[1].round||1) - (a[1].round||1));
+  const n = Object.entries(news).filter(([id,a]) => {
+    return a && typeof a==='object' && !Array.isArray(a) && /^[^\u0000-\u0020.#$\[\]/?%\\\u007f]{1,180}$/u.test(id) && a.hidden!==true && a.published!==false && a.draft!==true && !['draft','private','hidden','unpublished'].includes(a.visibility) && !['draft','private','hidden','unpublished'].includes(a.status);
+  }).map(([,a]) => a).filter(past).sort((a,b) => (a.order ?? 0) - (b.order ?? 0));
+  const years = [...new Set([...r.map(p => year(p[1].date)), ...n.map(a => year(a.date))])].sort((a,b) => b - a);
+  list.innerHTML = years.map((y,i) => {
+    const yr = r.filter(p => year(p[1].date) === y), yn = n.filter(a => year(a.date) === y);
+    return `<details class="season"${i ? '' : ' open'}><summary>${y} season<small>Results: ${yr.length}, news: ${yn.length}</small></summary>`
+      + (yr.length ? '<h2>Tournaments</h2>' + yr.map(result).join('') : '')
+      + (yn.length ? '<h2>News</h2>' + yn.map(post).join('') : '') + '</details>';
+  }).join('');
+  status.textContent = years.length ? '' : 'No past seasons yet.';
+}
+const fail = () => status.textContent = 'Could not load the archive. Reload the page to try again.';
+onValue(ref(db,'tournaments'), s => { tourns = s.val() || {}; draw(); }, fail);
+onValue(ref(db,'news'), s => { news = s.val() || {}; draw(); }, fail);
+</script>
+</body>
+</html>
