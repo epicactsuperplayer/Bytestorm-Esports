@@ -1538,6 +1538,13 @@ html[data-arpro-wide="on"]:not([data-arpro-glass="off"]) .arpro-hero-social a {
     #applicationTrigger:not(.is-open) svg {display:none;}
   }
 </style>
+<style>
+</style>
+<style>
+  html[data-arpro-wide="on"] #sectionNav a[href="archive.html"]::before{content:none}
+  html[data-arpro-wide="on"] #sectionNav a[href="archive.html"] svg{width:16px;height:16px;flex:none}
+  #sectionNav a[href="archive.html"]{display:inline-flex;align-items:center;gap:10px}
+</style>
 </head>
 <body>
 
@@ -1746,6 +1753,7 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
       <li><a href="#earnings">Earnings</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#socials">Contact</a></li>
+      <li><a href="archive.html" aria-label="Archive" title="Archive"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg><span class="arc-label">Archive</span></a></li>
     </ul>
     <div class="nav-actions">
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleByteTheme()" aria-label="Switch site style">
@@ -1945,6 +1953,37 @@ document.querySelectorAll('#sectionNav a').forEach(function(a){a.addEventListene
     </div>
   </div>
 </section>
+
+<script>
+// A season is a calendar year. Nothing is moved or deleted in Firebase:
+// anything dated before the current year is simply shown here.
+window.bsArchive=(function(){
+  var news={}, results={}, open={};
+  function year(d){var m=String(d||'').match(/\b20\d\d\b/);return m?+m[0]:null;}
+  function isPast(d){var y=year(d);return y!==null&&y<new Date().getFullYear();}
+  function group(items){var g={};items.forEach(function(x){var y=year(x.date);(g[y]=g[y]||[]).push(x.html);});return g;}
+  function draw(){
+    var box=document.getElementById('arcList');
+    if(!box) return; // the archive is shown on archive.html
+    var years=Object.keys(Object.assign({},news,results)).sort().reverse();
+    box.innerHTML=years.length?years.map(function(y){
+      var r=results[y]||[], n=news[y]||[];
+      return '<details class="arc-season" data-y="'+y+'"'+(open[y]?' open':'')+'><summary>'+y+' season<small>Results: '+r.length+', news: '+n.length+'</small></summary>'
+        +(r.length?'<div class="th-section-label">Tournaments</div><div class="tourn-list">'+r.join('')+'</div>':'')
+        +(n.length?'<div class="th-section-label">News</div><div class="news-grid">'+n.join('')+'</div>':'')
+        +'</details>';
+    }).join(''):'<p class="arc-empty">No past seasons yet.</p>';
+    box.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){open[d.dataset.y]=d.open;});});
+  }
+  // Re-render if the page is left open over New Year
+  var seen=new Date().getFullYear(), redo=[];
+  setInterval(function(){var y=new Date().getFullYear();if(y!==seen){seen=y;redo.forEach(function(f){f();});}},30000);
+  return {isPast:isPast,
+    onNewSeason:function(f){redo.push(f);},
+    setNews:function(i){news=group(i);draw();},
+    setResults:function(i){results=group(i);draw();}};
+})();
+</script>
 
 <!-- News Modal -->
 <div class="news-overlay" id="newsModal" onclick="if(event.target===this)closeNews()">
@@ -2737,6 +2776,11 @@ function changeLang(lang){
     else if(a.href.includes('#tournaments'))a.textContent=t.navTournaments;
     else if(a.href.includes('#news'))a.textContent=t.navNews;
     else if(a.href.includes('#socials'))a.textContent=t.navSocials;
+    else if(a.href.includes('archive.html')){
+      var word={en:'Archive','de-at':'Archiv',de:'Archiv',ar:'الأرشيف','ar-sy':'الأرشيف',it:'Archivio',nl:'Archief',ja:'アーカイブ',hu:'Archívum',fr:'Archives',es:'Archivo',pt:'Arquivo','pt-br':'Arquivo',tr:'Arşiv',pl:'Archiwum'}[lang]||'Archive';
+      a.querySelector('.arc-label').textContent=word; // only the text, so the icon stays
+      a.title=word; a.setAttribute('aria-label',word);
+    }
   });
   // Earnings' heading (.earn-eye/.earn-title) is excluded from this
   // positional lookup and stays static English — it isn't part of the
@@ -3026,8 +3070,13 @@ function render(tournaments){
     return (Number(b[1].round||1)) - (Number(a[1].round||1));
   });
 
-  if(results.length){
-    resultsList.innerHTML = results.map(function(p){ return buildResultCard(p[0], p[1]); }).join('');
+  // Past seasons go to the archive
+  const past = results.filter(function(p){ return window.bsArchive.isPast(p[1].date); });
+  const current = results.filter(function(p){ return !window.bsArchive.isPast(p[1].date); });
+  window.bsArchive.setResults(past.map(function(p){ return { date:p[1].date, html:buildResultCard(p[0], p[1]) }; }));
+
+  if(current.length){
+    resultsList.innerHTML = current.map(function(p){ return buildResultCard(p[0], p[1]); }).join('');
   } else {
     resultsList.innerHTML = '<div class="th-empty" id="th-results-empty">No results yet.</div>';
   }
@@ -3037,8 +3086,11 @@ function render(tournaments){
   window.dispatchEvent(new Event('arpro:fields-updated'));
 }
 
+let lastData = null;
+window.bsArchive.onNewSeason(function(){ if(lastData) render(lastData); });
 onValue(tournRef, function(snap){
   const data = snap.exists() ? snap.val() : {};
+  lastData = data;
   render(data);
 }, function(err){
   console.error('Tournament listener error:', err);
@@ -3299,8 +3351,12 @@ function buildNewsCard(index, a){
   </div>`;
 }
 
+let redrawNews = null;
+window.bsArchive.onNewSeason(function(){ if(redrawNews) redrawNews(); });
 onValue(newsRef, function(snap){
   if(!snap.exists()){
+    redrawNews = null;
+    window.bsArchive.setNews([]);
     newsGrid.innerHTML = '<div class="rp-loading">No news yet.</div>';
     window.newsData = [];
     if(window.arproOpenNewsId!==null)window.closeNews();
@@ -3318,7 +3374,19 @@ onValue(newsRef, function(snap){
     return { id:a.id, tag: TAG_FALLBACK[a.tagKey] || 'Announcement', tagKey: a.tagKey, title: a.title, sub:a.sub, img: a.img, img2: a.img2, text: a.text, date: a.date };
   });
 
-  newsGrid.innerHTML = entries.length ? entries.map(function(a, i){ return buildNewsCard(i, a); }).join('') : '<div class="rp-loading">No news yet.</div>';
+  // Past seasons go to the archive; index i still matches window.newsData
+  const drawNews = function(){
+    const current = [], past = [];
+    entries.forEach(function(a, i){
+      const html = buildNewsCard(i, a);
+      if(window.bsArchive.isPast(a.date)) past.push({ date:a.date, html:html });
+      else current.push(html);
+    });
+    newsGrid.innerHTML = current.length ? current.join('') : '<div class="rp-loading">No news yet this season.</div>';
+    window.bsArchive.setNews(past);
+  };
+  drawNews();
+  redrawNews = drawNews;
   if(window.arproOpenNewsId!==null){const i=window.newsData.findIndex(a=>a.id===window.arproOpenNewsId);if(i>=0)window.openNews(i);else window.closeNews();}
   window.dispatchEvent(new Event('arpro:news-updated'));
 
@@ -3326,7 +3394,7 @@ onValue(newsRef, function(snap){
   const activeLang = document.documentElement.getAttribute('lang') || 'en';
   const t = (window.translations && window.translations[activeLang]) || null;
   if(t){
-    newsGrid.querySelectorAll('[data-tagkey]').forEach(function(el){
+    document.querySelectorAll('#newsGrid [data-tagkey], #arcList [data-tagkey]').forEach(function(el){
       const k = el.getAttribute('data-tagkey');
       if(t[k]) el.textContent = t[k];
     });
@@ -3687,6 +3755,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeJerse
     '#earnings':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.8 0 2.6 5 1.4 5 4 0 1.1-1.1 1.9-2.5 1.9-1.2 0-2.2-.5-2.7-1.4M12 6.5V8M12 16v1.5"/></svg>',
     '#ranked':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
     '#news':'<svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h3"/></svg>',
+    'archive.html':'<svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>',
     '#socials':'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'
   };
   var links=[].slice.call(nav.querySelectorAll('a'));
